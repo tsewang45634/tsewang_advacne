@@ -2,6 +2,7 @@ import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/user.dart';
 import 'package:gharmanager_advance/pages/dashboard_page.dart';
 import 'package:gharmanager_advance/pages/guest/guest_shell.dart';
+import 'package:gharmanager_advance/pages/owner/owner_shell.dart';
 import 'package:material_ui/material_ui.dart';
 
 // After login or signup, open the right home screen for the user's role.
@@ -11,8 +12,10 @@ void openHomeForRole(BuildContext context, User user) {
   Widget home;
   if (user.role == "Guest") {
     home = const GuestShell();
+  } else if (user.role == "Hotel Owner") {
+    home = const OwnerShell();
   } else {
-    // Hotel Owner and Admin screens come in the next steps
+    // Admin screens come in the next step
     home = const DashboardPage();
   }
 

@@ -2,16 +2,29 @@ import 'package:material_ui/material_ui.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 
-// The floating bottom bar for the guest: Home, Bookings, Saved, Profile.
+// The floating bottom bar. Guest: Home, Bookings, Saved, Profile.
+// Hotel owner: Overview, Rooms, Calendar, Bookings.
 // The selected tab is a blue pill with icon and label.
 class FloatingNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTap;
 
+  // The icons and labels of the 4 tabs.
+  // If they are not given, the guest tabs are used.
+  final List<IconData> icons;
+  final List<String> labels;
+
   const FloatingNavBar({
     super.key,
     required this.selectedIndex,
     required this.onTap,
+    this.icons = const [
+      Icons.home_rounded,
+      Icons.calendar_month_rounded,
+      Icons.favorite_rounded,
+      Icons.person_rounded,
+    ],
+    this.labels = const ["Home", "Bookings", "Saved", "Profile"],
   });
 
   @override
@@ -28,10 +41,8 @@ class FloatingNavBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            navItem(0, Icons.home_rounded, "Home"),
-            navItem(1, Icons.calendar_month_rounded, "Bookings"),
-            navItem(2, Icons.favorite_rounded, "Saved"),
-            navItem(3, Icons.person_rounded, "Profile"),
+            for (int i = 0; i < icons.length; i++)
+              navItem(i, icons[i], labels[i]),
           ],
         ),
       ),

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 
-// The small coloured badge: Confirmed, Pending, Completed, Cancelled,
-// Active or Suspended. Soft background with strong text.
+// The small coloured badge for every status in the app
+// (bookings, rooms, payments, hotels). Soft background with strong text.
 class StatusLabel extends StatelessWidget {
   final String status;
 
@@ -10,36 +10,57 @@ class StatusLabel extends StatelessWidget {
 
   // Background colour for each status
   Color getBackground() {
-    if (status == "Confirmed") {
+    // Green
+    if (status == "Confirmed" ||
+        status == "Active" ||
+        status == "Available" ||
+        status == "Paid") {
       return AppColors.confirmedBg;
-    } else if (status == "Pending") {
-      return AppColors.pendingBg;
-    } else if (status == "Completed") {
-      return AppColors.completedBg;
-    } else if (status == "Active") {
-      return AppColors.activeBg;
-    } else if (status == "Suspended") {
-      return AppColors.suspendedBg;
-    } else {
-      return AppColors.cancelledBg;
     }
+    // Amber
+    if (status == "Pending" ||
+        status == "Maintenance" ||
+        status == "Partly paid" ||
+        status == "Missing") {
+      return AppColors.pendingBg;
+    }
+    // Blue
+    if (status == "Completed" ||
+        status == "Checked-in" ||
+        status == "Occupied") {
+      return AppColors.completedBg;
+    }
+    // Red
+    if (status == "Suspended" || status == "Unpaid" || status == "Damaged") {
+      return AppColors.suspendedBg;
+    }
+    // Grey: Cancelled, Checked-out and anything else
+    return AppColors.cancelledBg;
   }
 
   // Text colour for each status
   Color getTextColor() {
-    if (status == "Confirmed") {
+    if (status == "Confirmed" ||
+        status == "Active" ||
+        status == "Available" ||
+        status == "Paid") {
       return AppColors.confirmedText;
-    } else if (status == "Pending") {
-      return AppColors.pendingText;
-    } else if (status == "Completed") {
-      return AppColors.completedText;
-    } else if (status == "Active") {
-      return AppColors.activeText;
-    } else if (status == "Suspended") {
-      return AppColors.suspendedText;
-    } else {
-      return AppColors.cancelledText;
     }
+    if (status == "Pending" ||
+        status == "Maintenance" ||
+        status == "Partly paid" ||
+        status == "Missing") {
+      return AppColors.pendingText;
+    }
+    if (status == "Completed" ||
+        status == "Checked-in" ||
+        status == "Occupied") {
+      return AppColors.completedText;
+    }
+    if (status == "Suspended" || status == "Unpaid" || status == "Damaged") {
+      return AppColors.suspendedText;
+    }
+    return AppColors.cancelledText;
   }
 
   @override

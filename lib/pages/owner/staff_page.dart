@@ -1,0 +1,271 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/data/app_data.dart';
+import 'package:gharmanager_advance/models/staff.dart';
+import 'package:gharmanager_advance/theme/app_colors.dart';
+import 'package:gharmanager_advance/theme/app_sizes.dart';
+import 'package:gharmanager_advance/theme/app_text_styles.dart';
+
+// Hotel owner Staff: list of staff and a form to add one
+class StaffPage extends StatefulWidget {
+  const StaffPage({super.key});
+
+  @override
+  State<StaffPage> createState() => _StaffPageState();
+}
+
+class _StaffPageState extends State<StaffPage> {
+  // Open the "Add staff" pop-up form
+  void openAddStaff() async {
+    Staff? newStaff = await showDialog<Staff>(
+      context: context,
+      builder: (context) => const AddStaffDialog(),
+    );
+    if (newStaff != null) {
+      setState(() {
+        staffList.add(newStaff);
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("${newStaff.name} added")));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Staff")),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSizes.pagePadding),
+          children: [
+            Text(
+              "${staffList.length} people work at $ownerHotelName",
+              style: AppTextStyles.caption,
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: openAddStaff,
+                icon: const Icon(Icons.person_add_alt_1_rounded),
+                label: const Text("Add staff"),
+              ),
+            ),
+            const SizedBox(height: 20),
+            for (Staff staff in staffList) staffCard(staff),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // White card for one staff member
+  Widget staffCard(Staff staff) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSizes.cardGap),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppSizes.cardShadow,
+      ),
+      child: Row(
+        children: [
+          // First letter of the name in a circle
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.lightBlue,
+            child: Text(
+              staff.name[0],
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  staff.name,
+                  style: AppTextStyles.cardTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(staff.phone, style: AppTextStyles.caption),
+                Text(
+                  staff.email,
+                  style: AppTextStyles.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Role in a light-blue pill
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.lightBlue,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              staff.role,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// The pop-up form to add a staff member.
+// It gives back the new Staff with Navigator.pop, or nothing if cancelled.
+class AddStaffDialog extends StatefulWidget {
+  const AddStaffDialog({super.key});
+
+  @override
+  State<AddStaffDialog> createState() => _AddStaffDialogState();
+}
+
+class _AddStaffDialogState extends State<AddStaffDialog> {
+  final formKey = GlobalKey<FormState>();
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
+
+  List<String> roles = ["Manager", "Reception", "Cleaning", "Helper"];
+  String role = "Reception";
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    super.dispose();
+  }
+
+  String? validateInput(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'This field is required';
+    }
+    return null;
+  }
+
+  String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'This field is required';
+    }
+    if (!value.contains('@')) {
+      return 'Enter a valid email';
+    }
+    return null;
+  }
+
+  void add() {
+    if (!formKey.currentState!.validate()) return;
+    Staff staff = Staff(
+      name: nameController.text.trim(),
+      phone: phoneController.text.trim(),
+      email: emailController.text.trim(),
+      role: role,
+    );
+    Navigator.pop(context, staff);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSizes.pagePadding),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text("Add staff", style: AppTextStyles.section),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: "Full name",
+                  prefixIcon: Icon(Icons.person_outline_rounded),
+                ),
+                validator: validateInput,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: "Phone",
+                  prefixIcon: Icon(Icons.phone_outlined),
+                ),
+                validator: validateInput,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: "Email",
+                  prefixIcon: Icon(Icons.email_outlined),
+                ),
+                validator: validateEmail,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: role,
+                decoration: const InputDecoration(
+                  labelText: "Role",
+                  prefixIcon: Icon(Icons.badge_outlined),
+                ),
+                items: [
+                  for (String item in roles)
+                    DropdownMenuItem(value: item, child: Text(item)),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    role = value!;
+                  });
+                },
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text("Cancel"),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: add,
+                      child: const Text("Add"),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
