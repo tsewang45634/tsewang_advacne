@@ -1,11 +1,11 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/hotel.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
+import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/hotel_card.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
-import 'package:material_ui/material_ui.dart';
-
 
 // Guest Saved: saved hotels with a search box
 class GuestSavedPage extends StatefulWidget {
@@ -36,40 +36,55 @@ class _GuestSavedPageState extends State<GuestSavedPage> {
     return Column(
       children: [
         const AppHeader(),
-        const Divider(height: 1),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.pagePadding,
+              8,
+              AppSizes.pagePadding,
+              AppSizes.pagePadding,
+            ),
             children: [
               const PageTitle(
                 title: "Saved hotels",
                 subtitle: "Places you want to stay at later",
               ),
 
-              // Search box
-              TextField(
-                decoration: InputDecoration(
-                  hintText: "Search",
-                  prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  fillColor: AppColors.searchColor,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
+              // Search box with a soft shadow
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppSizes.inputRadius),
+                  boxShadow: AppSizes.cardShadow,
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    searchText = value;
-                  });
-                },
+                child: TextField(
+                  decoration: const InputDecoration(
+                    hintText: "Search saved hotels",
+                    prefixIcon: Icon(Icons.search_rounded),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      searchText = value;
+                    });
+                  },
+                ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-              if (results.isEmpty) const Text("No hotels found."),
+              if (results.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 40),
+                  child: Center(
+                    child: Text(
+                      "No hotels found.",
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
+                ),
 
-              for (Hotel hotel in results) HotelCard(hotel: hotel),
+              // Big image cards with a heart
+              for (Hotel hotel in results)
+                HotelCard(hotel: hotel, large: true, showHeart: true),
             ],
           ),
         ),

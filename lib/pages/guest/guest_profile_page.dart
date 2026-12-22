@@ -1,10 +1,11 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/signup_model.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
+import 'package:gharmanager_advance/theme/app_sizes.dart';
+import 'package:gharmanager_advance/theme/app_text_styles.dart';
 import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
-import 'package:material_ui/material_ui.dart';
-
 
 // Guest Profile: change name, phone, email and payment method
 class GuestProfilePage extends StatefulWidget {
@@ -22,8 +23,9 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
   final nameController = TextEditingController(text: currentUser?.name);
   final phoneController = TextEditingController(text: currentUser?.phone);
   final emailController = TextEditingController(text: currentUser?.email);
-  final paymentController =
-      TextEditingController(text: currentUser?.paymentMethod);
+  final paymentController = TextEditingController(
+    text: currentUser?.paymentMethod,
+  );
 
   @override
   void dispose() {
@@ -45,9 +47,20 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
       currentUser!.paymentMethod = paymentController.text;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Profile saved")),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text("Profile saved")));
+  }
+
+  // First letters of the name, like "TB" for "Tsewang Bista"
+  String getInitials() {
+    String name = currentUser?.name ?? "";
+    String initials = "";
+    for (String part in name.split(" ")) {
+      if (part.isNotEmpty && initials.length < 2) {
+        initials += part[0].toUpperCase();
+      }
+    }
+    return initials;
   }
 
   @override
@@ -57,41 +70,58 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
         // Not const, so the header shows the new name after saving
         // ignore: prefer_const_constructors
         AppHeader(),
-        const Divider(height: 1),
         Expanded(
           child: Form(
             key: formKey,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.pagePadding,
+                8,
+                AppSizes.pagePadding,
+                AppSizes.pagePadding,
+              ),
               children: [
                 const PageTitle(
                   title: "Profile",
                   subtitle: "Keep your details up to date",
                 ),
-                profileField("Full name", nameController, signupModel.validateInput),
-                profileField("Phone", phoneController, signupModel.validateInput),
-                profileField("Email", emailController, signupModel.validateEmail),
+
+                profileCard(),
+
+                const SizedBox(height: AppSizes.sectionGap),
+
+                profileField(
+                  "Full name",
+                  Icons.person_outline_rounded,
+                  nameController,
+                  signupModel.validateInput,
+                ),
+                profileField(
+                  "Phone",
+                  Icons.phone_outlined,
+                  phoneController,
+                  signupModel.validateInput,
+                ),
+                profileField(
+                  "Email",
+                  Icons.mail_outline_rounded,
+                  emailController,
+                  signupModel.validateEmail,
+                ),
                 profileField(
                   "Payment method",
+                  Icons.account_balance_wallet_outlined,
                   paymentController,
                   signupModel.validateInput,
                 ),
-                const SizedBox(height: 30),
+
+                const SizedBox(height: 12),
+
                 SizedBox(
-                  height: 50,
+                  width: double.infinity,
                   child: ElevatedButton(
                     onPressed: saveChanges,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.buttonBlue,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: const Text(
-                      "Save Changes",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                    child: const Text("Save Changes"),
                   ),
                 ),
               ],
@@ -102,27 +132,94 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
     );
   }
 
+  // White card with initials, name, email and role
+  Widget profileCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppSizes.cardShadow,
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 30,
+            backgroundColor: AppColors.lightBlue,
+            child: Text(
+              getInitials(),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(currentUser?.name ?? "", style: AppTextStyles.cardTitle),
+                const SizedBox(height: 2),
+                Text(
+                  currentUser?.email ?? "",
+                  style: AppTextStyles.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightBlue,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    currentUser?.role ?? "",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // One label with one text box under it
   Widget profileField(
     String label,
+    IconData icon,
     TextEditingController controller,
     String? Function(String?) validator,
   ) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
           TextFormField(
             controller: controller,
             validator: validator,
-            decoration: InputDecoration(
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
+            decoration: InputDecoration(prefixIcon: Icon(icon)),
           ),
         ],
       ),

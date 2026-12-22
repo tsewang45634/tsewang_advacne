@@ -1,9 +1,11 @@
-import 'package:gharmanager_advance/models/login_model.dart';
-import 'package:gharmanager_advance/models/user.dart';
-import 'package:gharmanager_advance/pages/role_home.dart';
-import 'package:gharmanager_advance/widgets/signup_widget.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:gharmanager_advance/widgets/signup_widget.dart';
+import 'package:gharmanager_advance/pages/role_home.dart';
+import 'package:gharmanager_advance/models/user.dart';
+import 'package:gharmanager_advance/models/login_model.dart';
+import 'package:gharmanager_advance/theme/app_colors.dart';
+import 'package:gharmanager_advance/theme/app_sizes.dart';
+import 'package:gharmanager_advance/theme/app_text_styles.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -19,6 +21,9 @@ class _LoginPageState extends State<LoginPage> {
   final passwordController = TextEditingController();
 
   final loginModel = LoginModel();
+
+  // true = password shows as dots, false = password is visible
+  bool hidePassword = true;
 
   @override
   void dispose() {
@@ -37,9 +42,9 @@ class _LoginPageState extends State<LoginPage> {
     );
 
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Wrong email or password")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Wrong email or password")));
       return;
     }
 
@@ -50,120 +55,137 @@ class _LoginPageState extends State<LoginPage> {
   void goToSignup() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const SignupPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const SignupPage()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-
-      body: Padding(
-        padding: const EdgeInsets.all(20),
+      body: SafeArea(
         child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSizes.pagePadding),
           child: Form(
             key: formKey,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 60),
+                const SizedBox(height: 40),
 
                 // App logo
-                const Card(
-                  color: Color(0xFF527AAB),
-                  child: Padding(
-                    padding: EdgeInsets.all(15),
-                    child: Icon(
-                      Icons.home_outlined,
+                Center(
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: AppSizes.cardShadow,
+                    ),
+                    child: const Icon(
+                      Icons.home_rounded,
                       size: 40,
                       color: Colors.white,
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 12),
 
-                const Text(
-                  "Ghar Manager",
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF456990),
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                const Align(
-                  alignment: Alignment.centerLeft,
+                const Center(
                   child: Text(
-                    "Login",
+                    "Ghar Manager",
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
 
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Welcome back, please login to continue",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
-                    ),
+                const SizedBox(height: 40),
+
+                const Text("Welcome back", style: AppTextStyles.heading),
+                const SizedBox(height: 4),
+                Text(
+                  "Please login to continue",
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 28),
 
                 // Email
                 TextFormField(
                   controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     labelText: "Email",
-                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.mail_outline_rounded),
                   ),
                   validator: loginModel.validateEmail,
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 16),
 
-                // Password
+                // Password with a show/hide eye button
                 TextFormField(
                   controller: passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
+                  obscureText: hidePassword,
+                  decoration: InputDecoration(
                     labelText: "Password",
-                    border: OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        hidePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          hidePassword = !hidePassword;
+                        });
+                      },
+                    ),
                   ),
                   validator: loginModel.validateInput,
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 28),
 
                 // Login button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: login,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3A56E5),
-                      foregroundColor: Colors.white,
-                    ),
                     child: const Text("Login"),
                   ),
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 16),
 
                 // Go to signup
-                TextButton(
-                  onPressed: goToSignup,
-                  child: const Text("Don't have an account? Sign up"),
+                // Wrap goes to a new line if the screen is too narrow
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text(
+                        "Don't have an account?",
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                      TextButton(
+                        onPressed: goToSignup,
+                        child: const Text(
+                          "Sign up",
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
