@@ -1,0 +1,52 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/pages/admin/admin_overview_page.dart';
+import 'package:gharmanager_advance/pages/admin/admin_hotels_page.dart';
+import 'package:gharmanager_advance/pages/admin/admin_approvals_page.dart';
+import 'package:gharmanager_advance/pages/admin/admin_reports_page.dart';
+import 'package:gharmanager_advance/widgets/floating_nav_bar.dart';
+
+// The main screen for the admin.
+// It has 4 tabs at the bottom: Overview, Hotels, Approvals, Reports.
+class AdminShell extends StatefulWidget {
+  const AdminShell({super.key});
+
+  @override
+  State<AdminShell> createState() => _AdminShellState();
+}
+
+class _AdminShellState extends State<AdminShell> {
+  int selectedIndex = 0;
+
+  // Change the tab
+  void changeTab(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The 4 pages, in the same order as the tabs
+    List<Widget> pages = [
+      AdminOverviewPage(onOpenApprovals: () => changeTab(2)),
+      const AdminHotelsPage(),
+      const AdminApprovalsPage(),
+      const AdminReportsPage(),
+    ];
+
+    return Scaffold(
+      body: SafeArea(child: pages[selectedIndex]),
+      bottomNavigationBar: FloatingNavBar(
+        selectedIndex: selectedIndex,
+        onTap: changeTab,
+        icons: const [
+          Icons.dashboard_rounded,
+          Icons.apartment_rounded,
+          Icons.task_alt_rounded,
+          Icons.bar_chart_rounded,
+        ],
+        labels: const ["Overview", "Hotels", "Approvals", "Reports"],
+      ),
+    );
+  }
+}

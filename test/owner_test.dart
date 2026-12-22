@@ -111,10 +111,14 @@ void main() {
     await tester.tap(find.byIcon(Icons.receipt_long_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Guests, payments and check-ins'), findsOneWidget);
+    await tester.ensureVisible(find.text('Checked-in').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Checked-in').first);
     await tester.pumpAndSettle();
     expect(find.text('Nima Tamang'), findsOneWidget);
     expect(find.text('Mishan Rai'), findsNothing);
+    await tester.ensureVisible(find.text('All'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'mishan');

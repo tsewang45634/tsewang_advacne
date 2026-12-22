@@ -4,8 +4,10 @@
 // ---------- Users ----------
 import 'package:gharmanager_advance/models/booking.dart';
 import 'package:gharmanager_advance/models/hotel.dart';
+import 'package:gharmanager_advance/models/admin_hotel.dart';
 import 'package:gharmanager_advance/models/apartment.dart';
 import 'package:gharmanager_advance/models/owner_booking.dart';
+import 'package:gharmanager_advance/models/report_booking.dart';
 import 'package:gharmanager_advance/models/staff.dart';
 import 'package:gharmanager_advance/models/user.dart';
 
@@ -232,3 +234,96 @@ List<Staff> staffList = [
 // The two lists go together: item 0 has problem 0, item 1 has problem 1.
 List<String> inventoryItems = ["A01 · Kettle", "A01 · Towel set"];
 List<String> inventoryProblems = ["Damaged", "Missing"];
+
+// ---------- Admin data ----------
+List<AdminHotel> adminHotels = [
+  AdminHotel(
+    name: "Lakeside Apartments",
+    city: "Pokhara",
+    owner: "Nima Tamang",
+    rooms: 5,
+    price: "3,500",
+    documentsComplete: true,
+    status: "Active",
+  ),
+  AdminHotel(
+    name: "Hotel Annapurna",
+    city: "Pokhara",
+    owner: "Tashi Lama",
+    rooms: 12,
+    price: "3,500",
+    documentsComplete: true,
+    status: "Active",
+  ),
+  AdminHotel(
+    name: "Boudha stay",
+    city: "Kathmandu",
+    owner: "Pema Sherpa",
+    rooms: 8,
+    price: "3,500",
+    documentsComplete: true,
+    status: "Suspended",
+  ),
+  AdminHotel(
+    name: "Lakeside inn",
+    city: "Pokhara",
+    owner: "Sumit Sharu",
+    rooms: 6,
+    price: "4,000",
+    documentsComplete: true,
+    status: "Pending",
+  ),
+  AdminHotel(
+    name: "Patan hotel",
+    city: "Lalitpur",
+    owner: "Mishan Rai",
+    rooms: 10,
+    price: "5,000",
+    documentsComplete: true,
+    status: "Pending",
+  ),
+  AdminHotel(
+    name: "Himalaya Retreat",
+    city: "Pokhara",
+    owner: "Samir Gurung",
+    rooms: 4,
+    price: "3,500",
+    documentsComplete: false,
+    status: "Pending",
+  ),
+];
+
+List<ReportBooking> reportBookings = [
+  ReportBooking(
+    id: "BK-1032",
+    guestName: "Tsewang Bista",
+    hotelName: "Lakeside Apartments",
+    dates: "22 Dec – 26 Dec",
+    amount: 17200,
+    status: "Confirmed",
+  ),
+  ReportBooking(
+    id: "BK-1030",
+    guestName: "Tashi Lama",
+    hotelName: "Hotel Annapurna",
+    dates: "20 Dec – 27 Dec",
+    amount: 24500,
+    status: "Confirmed",
+  ),
+  ReportBooking(
+    id: "BK-1027",
+    guestName: "Nima Lama",
+    hotelName: "Himalaya Retreat",
+    dates: "28 Dec – 30 Dec",
+    amount: 20000,
+    status: "Pending",
+  ),
+  ReportBooking(
+    id: "BK-1019",
+    guestName: "Dawa Sherpa",
+    hotelName: "Boudha stay",
+    dates: "10 Dec – 12 Dec",
+    amount: 7000,
+    status: "Cancelled",
+  ),
+];

@@ -14,7 +14,8 @@ class StatusLabel extends StatelessWidget {
     if (status == "Confirmed" ||
         status == "Active" ||
         status == "Available" ||
-        status == "Paid") {
+        status == "Paid" ||
+        status == "Ready") {
       return AppColors.confirmedBg;
     }
     // Amber
@@ -43,7 +44,8 @@ class StatusLabel extends StatelessWidget {
     if (status == "Confirmed" ||
         status == "Active" ||
         status == "Available" ||
-        status == "Paid") {
+        status == "Paid" ||
+        status == "Ready") {
       return AppColors.confirmedText;
     }
     if (status == "Pending" ||
