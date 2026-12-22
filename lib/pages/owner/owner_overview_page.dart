@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
-import 'package:gharmanager_advance/models/apartment.dart';
 import 'package:gharmanager_advance/models/owner_booking.dart';
 import 'package:gharmanager_advance/pages/owner/staff_page.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
@@ -11,115 +9,58 @@ import 'package:gharmanager_advance/widgets/owner_booking_card.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
 import 'package:gharmanager_advance/widgets/stat_box.dart';
 import 'package:gharmanager_advance/widgets/status_label.dart';
+import 'package:gharmanager_advance/data/app_data.dart';
+import 'package:gharmanager_advance/viewmodels/owner_view_model.dart';
 
 // Hotel owner Overview: numbers, today's check-ins and inventory issues
 class OwnerOverviewPage extends StatefulWidget {
+  final OwnerViewModel viewModel;
   final VoidCallback onOpenBookings;
 
-  const OwnerOverviewPage({super.key, required this.onOpenBookings});
+  const OwnerOverviewPage({
+    super.key,
+    required this.viewModel,
+    required this.onOpenBookings,
+  });
 
   @override
   State<OwnerOverviewPage> createState() => _OwnerOverviewPageState();
 }
 
 class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
-  // Count the apartments with this status
-  int countRooms(String status) {
-    int count = 0;
-    for (Apartment apartment in apartments) {
-      if (apartment.status == status) {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  // Percent of all apartments, for example 2 of 5 -> "40%"
-  String percent(int count) {
-    if (apartments.isEmpty) return "0%";
-    int value = (count * 100 / apartments.length).round();
-    return "$value%";
-  }
-
-  // Add up the amounts of all unpaid bookings
-  int moneyToCollect() {
-    int total = 0;
-    for (OwnerBooking booking in ownerBookings) {
-      if (booking.payment == "Unpaid") {
-        // "17,200" -> 17200
-        total += int.parse(booking.amount.replaceAll(",", ""));
-      }
-    }
-    return total;
-  }
-
-  // Count bookings that are only partly paid
-  int countPartlyPaid() {
-    int count = 0;
-    for (OwnerBooking booking in ownerBookings) {
-      if (booking.payment == "Partly paid") {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  // Put commas in a number: 17200 -> "17,200"
-  String withCommas(int number) {
-    String text = number.toString();
-    String result = "";
-    int digits = 0;
-    for (int i = text.length - 1; i >= 0; i--) {
-      result = text[i] + result;
-      digits++;
-      if (digits % 3 == 0 && i > 0) {
-        result = ",$result";
-      }
-    }
-    return result;
-  }
-
-  // Bookings where the guest arrives today
-  List<OwnerBooking> todayBookings() {
-    List<OwnerBooking> result = [];
-    for (OwnerBooking booking in ownerBookings) {
-      if (booking.isToday) {
-        result.add(booking);
-      }
-    }
-    return result;
-  }
-
-  // Check the guest in: booking becomes "Checked-in", room becomes "Occupied"
+  // Ask the ViewModel to check the guest in, then show a message
   void checkIn(OwnerBooking booking) {
-    setState(() {
-      booking.status = "Checked-in";
-      for (Apartment apartment in apartments) {
-        if (apartment.number == booking.apartmentNo) {
-          apartment.status = "Occupied";
-        }
-      }
-    });
+    widget.viewModel.checkIn(booking);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text("${booking.guestName} is checked in")),
     );
   }
 
   // Open the staff page
-  void openStaff() async {
-    await Navigator.push(
+  void openStaff() {
+    Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const StaffPage()),
+      MaterialPageRoute(
+        builder: (context) => StaffPage(viewModel: widget.viewModel),
+      ),
     );
-    setState(() {}); // the staff number may have changed
   }
 
   @override
   Widget build(BuildContext context) {
-    int available = countRooms("Available");
-    int occupied = countRooms("Occupied");
-    int maintenance = countRooms("Maintenance");
-    List<OwnerBooking> today = todayBookings();
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
+    OwnerViewModel viewModel = widget.viewModel;
+    int available = viewModel.countRooms("Available");
+    int occupied = viewModel.countRooms("Occupied");
+    int maintenance = viewModel.countRooms("Maintenance");
+    List<OwnerBooking> today = viewModel.todayBookings;
 
     return Column(
       children: [
@@ -145,7 +86,7 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
                     child: StatBox(
                       label: "Available",
                       value: "$available",
-                      note: "${percent(available)} of rooms",
+                      note: "${viewModel.percent(available)} of rooms",
                       dotColor: AppColors.confirmedText,
                     ),
                   ),
@@ -154,7 +95,7 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
                     child: StatBox(
                       label: "Occupied",
                       value: "$occupied",
-                      note: "${percent(occupied)} of rooms",
+                      note: "${viewModel.percent(occupied)} of rooms",
                       dotColor: AppColors.primary,
                     ),
                   ),
@@ -166,8 +107,8 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
                   Expanded(
                     child: StatBox(
                       label: "To collect",
-                      value: "Rs ${withCommas(moneyToCollect())}",
-                      note: "${countPartlyPaid()} partly paid",
+                      value: viewModel.moneyToCollect,
+                      note: "${viewModel.partlyPaidCount} partly paid",
                       dotColor: AppColors.heart,
                     ),
                   ),
@@ -298,7 +239,7 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
                 children: [
                   const Text("Staff", style: AppTextStyles.cardTitle),
                   Text(
-                    "${staffList.length} members",
+                    "${widget.viewModel.staff.length} members",
                     style: AppTextStyles.caption,
                   ),
                 ],

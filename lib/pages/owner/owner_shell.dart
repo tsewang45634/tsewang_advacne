@@ -3,6 +3,7 @@ import 'package:gharmanager_advance/pages/owner/owner_overview_page.dart';
 import 'package:gharmanager_advance/pages/owner/owner_rooms_page.dart';
 import 'package:gharmanager_advance/pages/owner/owner_calendar_page.dart';
 import 'package:gharmanager_advance/pages/owner/owner_bookings_page.dart';
+import 'package:gharmanager_advance/viewmodels/owner_view_model.dart';
 import 'package:gharmanager_advance/widgets/floating_nav_bar.dart';
 
 // The main screen for a hotel owner.
@@ -17,6 +18,15 @@ class OwnerShell extends StatefulWidget {
 class _OwnerShellState extends State<OwnerShell> {
   int selectedIndex = 0;
 
+  // One ViewModel for all owner screens
+  final viewModel = OwnerViewModel();
+
+  @override
+  void dispose() {
+    viewModel.dispose();
+    super.dispose();
+  }
+
   // Change the tab
   void changeTab(int index) {
     setState(() {
@@ -28,10 +38,13 @@ class _OwnerShellState extends State<OwnerShell> {
   Widget build(BuildContext context) {
     // The 4 pages, in the same order as the tabs
     List<Widget> pages = [
-      OwnerOverviewPage(onOpenBookings: () => changeTab(3)),
-      const OwnerRoomsPage(),
+      OwnerOverviewPage(
+        viewModel: viewModel,
+        onOpenBookings: () => changeTab(3),
+      ),
+      OwnerRoomsPage(viewModel: viewModel),
       const OwnerCalendarPage(),
-      const OwnerBookingsPage(),
+      OwnerBookingsPage(viewModel: viewModel),
     ];
 
     return Scaffold(

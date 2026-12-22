@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/viewmodels/guest_view_model.dart';
 import 'package:gharmanager_advance/widgets/floating_nav_bar.dart';
 import 'package:gharmanager_advance/pages/guest/guest_home_page.dart';
 import 'package:gharmanager_advance/pages/guest/guest_bookings_page.dart';
@@ -17,6 +18,15 @@ class GuestShell extends StatefulWidget {
 class _GuestShellState extends State<GuestShell> {
   int selectedIndex = 0;
 
+  // One ViewModel for all guest screens
+  final viewModel = GuestViewModel();
+
+  @override
+  void dispose() {
+    viewModel.dispose();
+    super.dispose();
+  }
+
   // Change the tab
   void changeTab(int index) {
     setState(() {
@@ -29,12 +39,13 @@ class _GuestShellState extends State<GuestShell> {
     // The 4 pages, in the same order as the tabs
     List<Widget> pages = [
       GuestHomePage(
+        viewModel: viewModel,
         onOpenBookings: () => changeTab(1),
         onOpenSaved: () => changeTab(2),
       ),
-      const GuestBookingsPage(),
-      const GuestSavedPage(),
-      const GuestProfilePage(),
+      GuestBookingsPage(viewModel: viewModel),
+      GuestSavedPage(viewModel: viewModel),
+      GuestProfilePage(viewModel: viewModel),
     ];
 
     return Scaffold(

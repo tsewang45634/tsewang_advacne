@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/money.dart';
 import 'package:gharmanager_advance/models/report_booking.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
@@ -9,39 +8,19 @@ import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/filter_button.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
 import 'package:gharmanager_advance/widgets/status_label.dart';
+import 'package:gharmanager_advance/viewmodels/admin_view_model.dart';
 
 // Admin Reports: bookings on all hotels, with filters and a report
 class AdminReportsPage extends StatefulWidget {
-  const AdminReportsPage({super.key});
+  final AdminViewModel viewModel;
+
+  const AdminReportsPage({super.key, required this.viewModel});
 
   @override
   State<AdminReportsPage> createState() => _AdminReportsPageState();
 }
 
 class _AdminReportsPageState extends State<AdminReportsPage> {
-  List<String> filters = ["All", "Confirmed", "Pending", "Cancelled"];
-  String selectedFilter = "All";
-
-  // Bookings that match the selected filter
-  List<ReportBooking> getFilteredBookings() {
-    List<ReportBooking> result = [];
-    for (ReportBooking booking in reportBookings) {
-      if (selectedFilter == "All" || booking.status == selectedFilter) {
-        result.add(booking);
-      }
-    }
-    return result;
-  }
-
-  // Add up the money of a list of bookings
-  int total(List<ReportBooking> list) {
-    int sum = 0;
-    for (ReportBooking booking in list) {
-      sum += booking.amount;
-    }
-    return sum;
-  }
-
   // Show the report in a pop-up
   void openReport(List<ReportBooking> list) {
     showDialog(
@@ -59,7 +38,7 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
               const Text("Booking report", style: AppTextStyles.section),
               const SizedBox(height: 4),
               Text(
-                "Filter: $selectedFilter · ${list.length} bookings",
+                "Filter: ${widget.viewModel.reportFilter} · ${list.length} bookings",
                 style: AppTextStyles.caption,
               ),
               const SizedBox(height: 16),
@@ -89,7 +68,10 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
                   const Expanded(
                     child: Text("Total", style: AppTextStyles.cardTitle),
                   ),
-                  Text(rupees(total(list)), style: AppTextStyles.price),
+                  Text(
+                    rupees(widget.viewModel.total(list)),
+                    style: AppTextStyles.price,
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -114,7 +96,16 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
 
   @override
   Widget build(BuildContext context) {
-    List<ReportBooking> filtered = getFilteredBookings();
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
+    AdminViewModel viewModel = widget.viewModel;
+    List<ReportBooking> filtered = viewModel.filteredReport;
 
     return Column(
       children: [
@@ -138,15 +129,11 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (String filter in filters)
+                    for (String filter in viewModel.reportFilters)
                       FilterButton(
                         text: filter,
-                        selected: selectedFilter == filter,
-                        onTap: () {
-                          setState(() {
-                            selectedFilter = filter;
-                          });
-                        },
+                        selected: viewModel.reportFilter == filter,
+                        onTap: () => viewModel.selectReportFilter(filter),
                       ),
                   ],
                 ),
@@ -193,7 +180,7 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              rupees(total(filtered)),
+                              rupees(viewModel.total(filtered)),
                               style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,

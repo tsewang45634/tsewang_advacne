@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/admin_hotel.dart';
 import 'package:gharmanager_advance/models/money.dart';
-import 'package:gharmanager_advance/models/report_booking.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/theme/app_text_styles.dart';
@@ -10,69 +8,30 @@ import 'package:gharmanager_advance/widgets/admin_hotel_card.dart';
 import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
 import 'package:gharmanager_advance/widgets/stat_box.dart';
+import 'package:gharmanager_advance/viewmodels/admin_view_model.dart';
 
 // Admin Overview: numbers for the whole platform and the latest requests
 class AdminOverviewPage extends StatelessWidget {
+  final AdminViewModel viewModel;
   final VoidCallback onOpenApprovals;
 
-  const AdminOverviewPage({super.key, required this.onOpenApprovals});
-
-  // Count hotels with this status
-  int countHotels(String status) {
-    int count = 0;
-    for (AdminHotel hotel in adminHotels) {
-      if (hotel.status == status) {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  // Add up the money of all confirmed bookings
-  int revenue() {
-    int total = 0;
-    for (ReportBooking booking in reportBookings) {
-      if (booking.status == "Confirmed") {
-        total += booking.amount;
-      }
-    }
-    return total;
-  }
-
-  // Hotels that wait for a decision
-  List<AdminHotel> pendingHotels() {
-    List<AdminHotel> result = [];
-    for (AdminHotel hotel in adminHotels) {
-      if (hotel.status == "Pending") {
-        result.add(hotel);
-      }
-    }
-    return result;
-  }
-
-  // Today's date, like "22 Dec 2026"
-  String today() {
-    List<String> months = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
-    DateTime now = DateTime.now();
-    return "${now.day} ${months[now.month - 1]} ${now.year}";
-  }
+  const AdminOverviewPage({
+    super.key,
+    required this.viewModel,
+    required this.onOpenApprovals,
+  });
 
   @override
   Widget build(BuildContext context) {
-    List<AdminHotel> pending = pendingHotels();
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
+    List<AdminHotel> pending = viewModel.pendingHotels;
 
     return Column(
       children: [
@@ -88,7 +47,7 @@ class AdminOverviewPage extends StatelessWidget {
             children: [
               PageTitle(
                 title: "Overview",
-                subtitle: "Platform activity · ${today()}",
+                subtitle: "Platform activity · ${viewModel.today}",
               ),
 
               // 4 number boxes in 2 rows
@@ -97,8 +56,8 @@ class AdminOverviewPage extends StatelessWidget {
                   Expanded(
                     child: StatBox(
                       label: "Hotels listed",
-                      value: "${adminHotels.length}",
-                      note: "${countHotels("Active")} active",
+                      value: "${viewModel.hotels.length}",
+                      note: "${viewModel.countHotels("Active")} active",
                       dotColor: AppColors.confirmedText,
                     ),
                   ),
@@ -122,7 +81,7 @@ class AdminOverviewPage extends StatelessWidget {
                   Expanded(
                     child: StatBox(
                       label: "Bookings",
-                      value: "${reportBookings.length}",
+                      value: "${viewModel.bookingCount}",
                       note: "on all hotels",
                       dotColor: AppColors.primary,
                     ),
@@ -131,7 +90,7 @@ class AdminOverviewPage extends StatelessWidget {
                   Expanded(
                     child: StatBox(
                       label: "Revenue",
-                      value: rupees(revenue()),
+                      value: rupees(viewModel.revenue),
                       note: "confirmed bookings",
                       dotColor: AppColors.heart,
                     ),

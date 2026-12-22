@@ -1,37 +1,45 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/hotel.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/hotel_card.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
+import 'package:gharmanager_advance/viewmodels/guest_view_model.dart';
 
 // Guest Saved: saved hotels with a search box
 class GuestSavedPage extends StatefulWidget {
-  const GuestSavedPage({super.key});
+  final GuestViewModel viewModel;
+
+  const GuestSavedPage({super.key, required this.viewModel});
 
   @override
   State<GuestSavedPage> createState() => _GuestSavedPageState();
 }
 
 class _GuestSavedPageState extends State<GuestSavedPage> {
-  String searchText = "";
+  // The search box starts with the text the ViewModel remembers
+  late final searchController = TextEditingController(
+    text: widget.viewModel.searchText,
+  );
 
-  // Return the saved hotels whose name has the search text
-  List<Hotel> getSearchResults() {
-    List<Hotel> result = [];
-    for (Hotel hotel in savedHotels) {
-      if (hotel.name.toLowerCase().contains(searchText.toLowerCase())) {
-        result.add(hotel);
-      }
-    }
-    return result;
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Hotel> results = getSearchResults();
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
+    List<Hotel> results = widget.viewModel.searchResults;
 
     return Column(
       children: [
@@ -57,15 +65,12 @@ class _GuestSavedPageState extends State<GuestSavedPage> {
                   boxShadow: AppSizes.cardShadow,
                 ),
                 child: TextField(
+                  controller: searchController,
                   decoration: const InputDecoration(
                     hintText: "Search saved hotels",
                     prefixIcon: Icon(Icons.search_rounded),
                   ),
-                  onChanged: (value) {
-                    setState(() {
-                      searchText = value;
-                    });
-                  },
+                  onChanged: widget.viewModel.search,
                 ),
               ),
 

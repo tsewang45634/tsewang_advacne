@@ -1,53 +1,49 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/admin_hotel.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/widgets/admin_hotel_card.dart';
 import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
+import 'package:gharmanager_advance/viewmodels/admin_view_model.dart';
 
 // Admin Approvals: new hotels that wait for a decision
 class AdminApprovalsPage extends StatefulWidget {
-  const AdminApprovalsPage({super.key});
+  final AdminViewModel viewModel;
+
+  const AdminApprovalsPage({super.key, required this.viewModel});
 
   @override
   State<AdminApprovalsPage> createState() => _AdminApprovalsPageState();
 }
 
 class _AdminApprovalsPageState extends State<AdminApprovalsPage> {
-  // Hotels with status "Pending"
-  List<AdminHotel> pendingHotels() {
-    List<AdminHotel> result = [];
-    for (AdminHotel hotel in adminHotels) {
-      if (hotel.status == "Pending") {
-        result.add(hotel);
-      }
-    }
-    return result;
-  }
-
-  // Approve: the hotel becomes Active
+  // Ask the ViewModel to approve, then show a message
   void approve(AdminHotel hotel) {
-    setState(() {
-      hotel.status = "Active";
-    });
+    widget.viewModel.approve(hotel);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("${hotel.name} approved")));
   }
 
-  // Reject: the hotel becomes Rejected and leaves this list
+  // Ask the ViewModel to reject, then show a message
   void reject(AdminHotel hotel) {
-    setState(() {
-      hotel.status = "Rejected";
-    });
+    widget.viewModel.reject(hotel);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text("${hotel.name} rejected")));
   }
 
   @override
   Widget build(BuildContext context) {
-    List<AdminHotel> pending = pendingHotels();
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
+    AdminViewModel viewModel = widget.viewModel;
+    List<AdminHotel> pending = viewModel.pendingHotels;
 
     return Column(
       children: [

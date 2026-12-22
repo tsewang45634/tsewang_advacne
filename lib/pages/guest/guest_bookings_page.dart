@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/booking.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
@@ -7,54 +6,33 @@ import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/hotel_card.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
 import 'package:gharmanager_advance/widgets/booking_dialog.dart';
+import 'package:gharmanager_advance/viewmodels/guest_view_model.dart';
 
 // Guest Bookings: list of bookings with filter buttons
-class GuestBookingsPage extends StatefulWidget {
-  const GuestBookingsPage({super.key});
+class GuestBookingsPage extends StatelessWidget {
+  final GuestViewModel viewModel;
 
-  @override
-  State<GuestBookingsPage> createState() => _GuestBookingsPageState();
-}
-
-class _GuestBookingsPageState extends State<GuestBookingsPage> {
-  List<String> filters = ["All", "Upcoming", "Completed", "Pending"];
-  String selectedFilter = "All";
-
-  // Return only the bookings that match the selected filter
-  List<Booking> getFilteredBookings() {
-    List<Booking> result = [];
-    for (Booking booking in bookings) {
-      if (selectedFilter == "All") {
-        result.add(booking);
-      } else if (selectedFilter == "Upcoming" &&
-          booking.status == "Confirmed") {
-        result.add(booking);
-      } else if (booking.status == selectedFilter) {
-        result.add(booking);
-      }
-    }
-    return result;
-  }
-
-  // Short dates for the card, like "Fri 20 Dec – Fri 30 Dec".
-  // It keeps only the part before the comma ("Fri 20 Dec, 2pm" -> "Fri 20 Dec").
-  String shortDates(Booking booking) {
-    String start = booking.checkIn.split(",").first;
-    String end = booking.checkOut.split(",").first;
-    return "$start – $end";
-  }
+  const GuestBookingsPage({super.key, required this.viewModel});
 
   // Open the booking pop-up
-  void openBooking(Booking booking) async {
+  void openBooking(BuildContext context, Booking booking) async {
     bool cancelled = await showBookingDialog(context, booking);
     if (cancelled) {
-      setState(() {});
+      viewModel.cancelBooking(booking);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Booking> filtered = getFilteredBookings();
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, child) => buildPage(context),
+    );
+  }
+
+  Widget buildPage(BuildContext context) {
+    List<Booking> filtered = viewModel.filteredBookings;
 
     return Column(
       children: [
@@ -77,7 +55,10 @@ class _GuestBookingsPageState extends State<GuestBookingsPage> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [for (String filter in filters) filterChip(filter)],
+                  children: [
+                    for (String filter in viewModel.bookingFilters)
+                      filterChip(filter),
+                  ],
                 ),
               ),
 
@@ -99,8 +80,8 @@ class _GuestBookingsPageState extends State<GuestBookingsPage> {
                 HotelCard(
                   hotel: booking.hotel,
                   status: booking.status,
-                  dates: shortDates(booking),
-                  onTap: () => openBooking(booking),
+                  dates: viewModel.shortDates(booking),
+                  onTap: () => openBooking(context, booking),
                 ),
             ],
           ),
@@ -111,16 +92,12 @@ class _GuestBookingsPageState extends State<GuestBookingsPage> {
 
   // One filter button. The selected one is blue.
   Widget filterChip(String filter) {
-    bool selected = selectedFilter == filter;
+    bool selected = viewModel.selectedFilter == filter;
 
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: GestureDetector(
-        onTap: () {
-          setState(() {
-            selectedFilter = filter;
-          });
-        },
+        onTap: () => viewModel.selectFilter(filter),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(

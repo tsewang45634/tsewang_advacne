@@ -1,16 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/apartment.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/theme/app_text_styles.dart';
+import 'package:gharmanager_advance/viewmodels/owner_view_model.dart';
 
 // Form to add a new apartment or edit one.
 // apartment == null  -> add a new apartment
 // apartment != null  -> edit that apartment
 class ApartmentFormPage extends StatefulWidget {
+  final OwnerViewModel viewModel;
   final Apartment? apartment;
 
-  const ApartmentFormPage({super.key, this.apartment});
+  const ApartmentFormPage({super.key, required this.viewModel, this.apartment});
 
   @override
   State<ApartmentFormPage> createState() => _ApartmentFormPageState();
@@ -76,32 +77,20 @@ class _ApartmentFormPageState extends State<ApartmentFormPage> {
   void save() {
     if (!formKey.currentState!.validate()) return;
 
-    Apartment? apartment = widget.apartment;
-    if (apartment == null) {
-      // Add a new apartment to the list
-      apartments.add(
-        Apartment(
-          number: numberController.text.trim(),
-          type: typeController.text.trim(),
-          floor: int.parse(floorController.text.trim()),
-          price: priceController.text.trim(),
-          maxGuests: int.parse(guestsController.text.trim()),
-          status: status,
-        ),
-      );
-    } else {
-      // Change the existing apartment
-      apartment.number = numberController.text.trim();
-      apartment.type = typeController.text.trim();
-      apartment.floor = int.parse(floorController.text.trim());
-      apartment.price = priceController.text.trim();
-      apartment.maxGuests = int.parse(guestsController.text.trim());
-      apartment.status = status;
-    }
+    // The ViewModel adds a new apartment or changes the old one
+    widget.viewModel.saveApartment(
+      widget.apartment,
+      numberController.text.trim(),
+      typeController.text.trim(),
+      int.parse(floorController.text.trim()),
+      priceController.text.trim(),
+      int.parse(guestsController.text.trim()),
+      status,
+    );
 
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text("Apartment saved")));
-    Navigator.pop(context, true); // true = something was saved
+    Navigator.pop(context);
   }
 
   @override

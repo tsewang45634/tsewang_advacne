@@ -8,31 +8,35 @@ import 'package:gharmanager_advance/theme/app_text_styles.dart';
 import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
 import 'package:gharmanager_advance/widgets/status_label.dart';
+import 'package:gharmanager_advance/viewmodels/owner_view_model.dart';
 
 // Hotel owner Rooms: list of apartments, add a new one or edit one
-class OwnerRoomsPage extends StatefulWidget {
-  const OwnerRoomsPage({super.key});
+class OwnerRoomsPage extends StatelessWidget {
+  final OwnerViewModel viewModel;
 
-  @override
-  State<OwnerRoomsPage> createState() => _OwnerRoomsPageState();
-}
+  const OwnerRoomsPage({super.key, required this.viewModel});
 
-class _OwnerRoomsPageState extends State<OwnerRoomsPage> {
   // Open the form. apartment = null means "add a new apartment".
-  void openForm(Apartment? apartment) async {
-    bool? saved = await Navigator.push(
+  void openForm(BuildContext context, Apartment? apartment) {
+    Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ApartmentFormPage(apartment: apartment),
+        builder: (context) =>
+            ApartmentFormPage(viewModel: viewModel, apartment: apartment),
       ),
     );
-    if (saved == true) {
-      setState(() {}); // show the new or changed apartment
-    }
   }
 
   @override
   Widget build(BuildContext context) {
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, child) => buildPage(context),
+    );
+  }
+
+  Widget buildPage(BuildContext context) {
     return Column(
       children: [
         const AppHeader(),
@@ -47,14 +51,15 @@ class _OwnerRoomsPageState extends State<OwnerRoomsPage> {
             children: [
               PageTitle(
                 title: "Rooms",
-                subtitle: "${apartments.length} apartments in $ownerHotelName",
+                subtitle:
+                    "${viewModel.rooms.length} apartments in $ownerHotelName",
               ),
 
               // Add button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () => openForm(null),
+                  onPressed: () => openForm(context, null),
                   icon: const Icon(Icons.add_rounded),
                   label: const Text("Add apartment"),
                 ),
@@ -62,7 +67,8 @@ class _OwnerRoomsPageState extends State<OwnerRoomsPage> {
               const SizedBox(height: 20),
 
               // One card per apartment
-              for (Apartment apartment in apartments) roomCard(apartment),
+              for (Apartment apartment in viewModel.rooms)
+                roomCard(context, apartment),
             ],
           ),
         ),
@@ -71,9 +77,9 @@ class _OwnerRoomsPageState extends State<OwnerRoomsPage> {
   }
 
   // White card for one apartment. Tap it to edit.
-  Widget roomCard(Apartment apartment) {
+  Widget roomCard(BuildContext context, Apartment apartment) {
     return GestureDetector(
-      onTap: () => openForm(apartment),
+      onTap: () => openForm(context, apartment),
       child: Container(
         margin: const EdgeInsets.only(bottom: AppSizes.cardGap),
         padding: const EdgeInsets.all(14),

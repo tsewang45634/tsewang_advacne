@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/admin_hotel.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
@@ -9,21 +8,23 @@ import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/filter_button.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
 import 'package:gharmanager_advance/widgets/status_label.dart';
+import 'package:gharmanager_advance/viewmodels/admin_view_model.dart';
 
 // Admin Hotels: every hotel on the platform, with search and filters
 class AdminHotelsPage extends StatefulWidget {
-  const AdminHotelsPage({super.key});
+  final AdminViewModel viewModel;
+
+  const AdminHotelsPage({super.key, required this.viewModel});
 
   @override
   State<AdminHotelsPage> createState() => _AdminHotelsPageState();
 }
 
 class _AdminHotelsPageState extends State<AdminHotelsPage> {
-  final searchController = TextEditingController();
-
-  List<String> filters = ["All", "Active", "Pending", "Suspended"];
-  String selectedFilter = "All";
-  String searchText = "";
+  // The search box starts with the text the ViewModel remembers
+  late final searchController = TextEditingController(
+    text: widget.viewModel.searchText,
+  );
 
   @override
   void dispose() {
@@ -31,41 +32,14 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
     super.dispose();
   }
 
-  // Hotels that match the filter AND the search text
-  List<AdminHotel> getFilteredHotels() {
-    List<AdminHotel> result = [];
-    String search = searchText.toLowerCase();
-
-    for (AdminHotel hotel in adminHotels) {
-      bool filterOk = selectedFilter == "All" || hotel.status == selectedFilter;
-      bool searchOk =
-          hotel.name.toLowerCase().contains(search) ||
-          hotel.city.toLowerCase().contains(search) ||
-          hotel.owner.toLowerCase().contains(search);
-
-      if (filterOk && searchOk) {
-        result.add(hotel);
-      }
-    }
-    return result;
-  }
-
   // Open a pop-up with the hotel details
-  void openHotel(AdminHotel hotel) async {
-    await showDialog(
-      context: context,
-      builder: (context) => hotelDialog(hotel),
-    );
-    setState(() {}); // the status may have changed
+  void openHotel(AdminHotel hotel) {
+    showDialog(context: context, builder: (context) => hotelDialog(hotel));
   }
 
   // Suspend an active hotel, or make a suspended hotel active again
   void changeStatus(AdminHotel hotel) {
-    if (hotel.status == "Active") {
-      hotel.status = "Suspended";
-    } else {
-      hotel.status = "Active";
-    }
+    widget.viewModel.toggleSuspend(hotel);
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text("${hotel.name} is now ${hotel.status}")),
@@ -74,7 +48,16 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
 
   @override
   Widget build(BuildContext context) {
-    List<AdminHotel> filtered = getFilteredHotels();
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
+    AdminViewModel viewModel = widget.viewModel;
+    List<AdminHotel> filtered = viewModel.filteredHotels;
 
     return Column(
       children: [
@@ -90,7 +73,7 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
             children: [
               PageTitle(
                 title: "Hotels",
-                subtitle: "${adminHotels.length} hotels on the platform",
+                subtitle: "${viewModel.hotels.length} hotels on the platform",
               ),
 
               // Search box
@@ -100,11 +83,7 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
                   hintText: "Search hotel, city or owner",
                   prefixIcon: Icon(Icons.search_rounded),
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    searchText = value;
-                  });
-                },
+                onChanged: viewModel.search,
               ),
               const SizedBox(height: 16),
 
@@ -113,15 +92,11 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (String filter in filters)
+                    for (String filter in viewModel.hotelFilters)
                       FilterButton(
                         text: filter,
-                        selected: selectedFilter == filter,
-                        onTap: () {
-                          setState(() {
-                            selectedFilter = filter;
-                          });
-                        },
+                        selected: viewModel.hotelFilter == filter,
+                        onTap: () => viewModel.selectHotelFilter(filter),
                       ),
                   ],
                 ),

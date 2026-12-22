@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gharmanager_advance/data/app_data.dart';
+import 'package:gharmanager_advance/viewmodels/guest_view_model.dart';
 import 'package:gharmanager_advance/models/signup_model.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
@@ -9,7 +10,9 @@ import 'package:gharmanager_advance/widgets/page_title.dart';
 
 // Guest Profile: change name, phone, email and payment method
 class GuestProfilePage extends StatefulWidget {
-  const GuestProfilePage({super.key});
+  final GuestViewModel viewModel;
+
+  const GuestProfilePage({super.key, required this.viewModel});
 
   @override
   State<GuestProfilePage> createState() => _GuestProfilePageState();
@@ -40,31 +43,27 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
   void saveChanges() {
     if (!formKey.currentState!.validate()) return;
 
-    setState(() {
-      currentUser!.name = nameController.text;
-      currentUser!.phone = phoneController.text;
-      currentUser!.email = emailController.text;
-      currentUser!.paymentMethod = paymentController.text;
-    });
+    widget.viewModel.saveProfile(
+      nameController.text,
+      phoneController.text,
+      emailController.text,
+      paymentController.text,
+    );
 
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text("Profile saved")));
   }
 
-  // First letters of the name, like "TB" for "Tsewang Bista"
-  String getInitials() {
-    String name = currentUser?.name ?? "";
-    String initials = "";
-    for (String part in name.split(" ")) {
-      if (part.isNotEmpty && initials.length < 2) {
-        initials += part[0].toUpperCase();
-      }
-    }
-    return initials;
-  }
-
   @override
   Widget build(BuildContext context) {
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
     return Column(
       children: [
         // Not const, so the header shows the new name after saving
@@ -148,7 +147,7 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
             radius: 30,
             backgroundColor: AppColors.lightBlue,
             child: Text(
-              getInitials(),
+              widget.viewModel.initials,
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,

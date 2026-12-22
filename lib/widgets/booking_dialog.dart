@@ -8,7 +8,7 @@ import 'package:gharmanager_advance/widgets/status_label.dart';
 
 // Shows the details of one booking in a pop-up.
 // If the booking can still be cancelled, it shows a Cancel button.
-// It returns true if the user cancelled the booking.
+// It returns true if the user pressed "Cancel stay".
 Future<bool> showBookingDialog(BuildContext context, Booking booking) async {
   bool canCancel = booking.status == "Confirmed" || booking.status == "Pending";
 
@@ -114,11 +114,8 @@ Future<bool> showBookingDialog(BuildContext context, Booking booking) async {
     },
   );
 
-  if (result == true) {
-    booking.status = "Cancelled";
-    return true;
-  }
-  return false;
+  // The ViewModel changes the status, not this dialog
+  return result == true;
 }
 
 // A light blue box with a label and a date

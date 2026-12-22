@@ -4,10 +4,13 @@ import 'package:gharmanager_advance/models/staff.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/theme/app_text_styles.dart';
+import 'package:gharmanager_advance/viewmodels/owner_view_model.dart';
 
 // Hotel owner Staff: list of staff and a form to add one
 class StaffPage extends StatefulWidget {
-  const StaffPage({super.key});
+  final OwnerViewModel viewModel;
+
+  const StaffPage({super.key, required this.viewModel});
 
   @override
   State<StaffPage> createState() => _StaffPageState();
@@ -21,9 +24,7 @@ class _StaffPageState extends State<StaffPage> {
       builder: (context) => const AddStaffDialog(),
     );
     if (newStaff != null) {
-      setState(() {
-        staffList.add(newStaff);
-      });
+      widget.viewModel.addStaff(newStaff);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text("${newStaff.name} added")));
@@ -32,6 +33,14 @@ class _StaffPageState extends State<StaffPage> {
 
   @override
   Widget build(BuildContext context) {
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
     return Scaffold(
       appBar: AppBar(title: const Text("Staff")),
       body: SafeArea(
@@ -39,7 +48,7 @@ class _StaffPageState extends State<StaffPage> {
           padding: const EdgeInsets.all(AppSizes.pagePadding),
           children: [
             Text(
-              "${staffList.length} people work at $ownerHotelName",
+              "${widget.viewModel.staff.length} people work at $ownerHotelName",
               style: AppTextStyles.caption,
             ),
             const SizedBox(height: 16),
@@ -52,7 +61,7 @@ class _StaffPageState extends State<StaffPage> {
               ),
             ),
             const SizedBox(height: 20),
-            for (Staff staff in staffList) staffCard(staff),
+            for (Staff staff in widget.viewModel.staff) staffCard(staff),
           ],
         ),
       ),

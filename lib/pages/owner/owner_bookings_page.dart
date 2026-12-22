@@ -1,26 +1,27 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/owner_booking.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/owner_booking_card.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
+import 'package:gharmanager_advance/viewmodels/owner_view_model.dart';
 
 // Hotel owner Bookings: search, filter and check guests in
 class OwnerBookingsPage extends StatefulWidget {
-  const OwnerBookingsPage({super.key});
+  final OwnerViewModel viewModel;
+
+  const OwnerBookingsPage({super.key, required this.viewModel});
 
   @override
   State<OwnerBookingsPage> createState() => _OwnerBookingsPageState();
 }
 
 class _OwnerBookingsPageState extends State<OwnerBookingsPage> {
-  final searchController = TextEditingController();
-
-  List<String> filters = ["All", "Confirmed", "Checked-in", "Checked-out"];
-  String selectedFilter = "All";
-  String searchText = "";
+  // The search box starts with the text the ViewModel remembers
+  late final searchController = TextEditingController(
+    text: widget.viewModel.searchText,
+  );
 
   @override
   void dispose() {
@@ -28,53 +29,26 @@ class _OwnerBookingsPageState extends State<OwnerBookingsPage> {
     super.dispose();
   }
 
-  // Bookings that match the filter AND the search text
-  List<OwnerBooking> getFilteredBookings() {
-    List<OwnerBooking> result = [];
-    String search = searchText.toLowerCase();
-
-    for (OwnerBooking booking in ownerBookings) {
-      bool filterOk =
-          selectedFilter == "All" || booking.status == selectedFilter;
-
-      bool searchOk =
-          booking.guestName.toLowerCase().contains(search) ||
-          booking.id.toLowerCase().contains(search) ||
-          booking.apartmentNo.toLowerCase().contains(search);
-
-      if (filterOk && searchOk) {
-        result.add(booking);
-      }
-    }
-    return result;
-  }
-
-  // Button text for a booking: Confirmed -> "Check in",
-  // Checked-in -> "Check out", Checked-out -> no button
-  String? buttonFor(OwnerBooking booking) {
-    if (booking.status == "Confirmed") return "Check in";
-    if (booking.status == "Checked-in") return "Check out";
-    return null;
-  }
-
-  // Move the booking to the next status
+  // Ask the ViewModel to move the booking on, then show a message
   void nextStatus(OwnerBooking booking) {
-    String message;
-    setState(() {
-      if (booking.status == "Confirmed") {
-        booking.status = "Checked-in";
-      } else if (booking.status == "Checked-in") {
-        booking.status = "Checked-out";
-      }
-    });
-    message = "${booking.guestName}: ${booking.status}";
+    widget.viewModel.nextStatus(booking);
+    String message = "${booking.guestName}: ${booking.status}";
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
-    List<OwnerBooking> filtered = getFilteredBookings();
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
+    OwnerViewModel viewModel = widget.viewModel;
+    List<OwnerBooking> filtered = viewModel.filteredBookings;
 
     return Column(
       children: [
@@ -100,11 +74,7 @@ class _OwnerBookingsPageState extends State<OwnerBookingsPage> {
                   hintText: "Search guest, booking or apartment",
                   prefixIcon: Icon(Icons.search_rounded),
                 ),
-                onChanged: (value) {
-                  setState(() {
-                    searchText = value;
-                  });
-                },
+                onChanged: viewModel.search,
               ),
               const SizedBox(height: 16),
 
@@ -112,7 +82,10 @@ class _OwnerBookingsPageState extends State<OwnerBookingsPage> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [for (String filter in filters) filterChip(filter)],
+                  children: [
+                    for (String filter in viewModel.bookingFilters)
+                      filterChip(filter),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
@@ -131,7 +104,7 @@ class _OwnerBookingsPageState extends State<OwnerBookingsPage> {
               for (OwnerBooking booking in filtered)
                 OwnerBookingCard(
                   booking: booking,
-                  buttonText: buttonFor(booking),
+                  buttonText: viewModel.buttonFor(booking),
                   onButtonPressed: () => nextStatus(booking),
                 ),
             ],
@@ -143,16 +116,12 @@ class _OwnerBookingsPageState extends State<OwnerBookingsPage> {
 
   // One filter button. The selected one is blue.
   Widget filterChip(String filter) {
-    bool selected = selectedFilter == filter;
+    bool selected = widget.viewModel.selectedFilter == filter;
 
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: GestureDetector(
-        onTap: () {
-          setState(() {
-            selectedFilter = filter;
-          });
-        },
+        onTap: () => widget.viewModel.selectFilter(filter),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/booking.dart';
 import 'package:gharmanager_advance/models/hotel.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
@@ -9,14 +8,17 @@ import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/hotel_card.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
 import 'package:gharmanager_advance/widgets/booking_dialog.dart';
+import 'package:gharmanager_advance/viewmodels/guest_view_model.dart';
 
 // Guest Home: "Your trips"
 class GuestHomePage extends StatefulWidget {
+  final GuestViewModel viewModel;
   final VoidCallback onOpenBookings;
   final VoidCallback onOpenSaved;
 
   const GuestHomePage({
     super.key,
+    required this.viewModel,
     required this.onOpenBookings,
     required this.onOpenSaved,
   });
@@ -26,43 +28,11 @@ class GuestHomePage extends StatefulWidget {
 }
 
 class _GuestHomePageState extends State<GuestHomePage> {
-  // Find the next confirmed stay. Returns null if there is none.
-  Booking? getNextStay() {
-    for (Booking booking in bookings) {
-      if (booking.status == "Confirmed") {
-        return booking;
-      }
-    }
-    return null;
-  }
-
-  // Count bookings that are still coming (Confirmed or Pending)
-  int countUpcoming() {
-    int count = 0;
-    for (Booking booking in bookings) {
-      if (booking.status == "Confirmed" || booking.status == "Pending") {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  // Count bookings that are finished
-  int countCompleted() {
-    int count = 0;
-    for (Booking booking in bookings) {
-      if (booking.status == "Completed") {
-        count++;
-      }
-    }
-    return count;
-  }
-
   // Ask the guest, then cancel the stay
   void cancelStay(Booking booking) async {
     bool cancelled = await showBookingDialog(context, booking);
     if (cancelled) {
-      setState(() {});
+      widget.viewModel.cancelBooking(booking);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -72,8 +42,16 @@ class _GuestHomePageState extends State<GuestHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    Booking? nextStay = getNextStay();
-    String firstName = currentUser?.name.split(" ").first ?? "";
+    // ListenableBuilder draws the screen again when the ViewModel changes
+    return ListenableBuilder(
+      listenable: widget.viewModel,
+      builder: (context, child) => buildPage(),
+    );
+  }
+
+  Widget buildPage() {
+    GuestViewModel viewModel = widget.viewModel;
+    Booking? nextStay = viewModel.nextStay;
 
     return Column(
       children: [
@@ -89,7 +67,7 @@ class _GuestHomePageState extends State<GuestHomePage> {
             children: [
               PageTitle(
                 title: "Your trips",
-                subtitle: "$firstName, here is what is next",
+                subtitle: "${viewModel.firstName}, here is what is next",
               ),
 
               // Next stay card
@@ -107,7 +85,7 @@ class _GuestHomePageState extends State<GuestHomePage> {
                     child: countBox(
                       Icons.event_available_rounded,
                       "Upcoming",
-                      countUpcoming(),
+                      viewModel.upcomingCount,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -115,7 +93,7 @@ class _GuestHomePageState extends State<GuestHomePage> {
                     child: countBox(
                       Icons.check_circle_outline_rounded,
                       "Completed",
-                      countCompleted(),
+                      viewModel.completedCount,
                     ),
                   ),
                 ],
@@ -138,7 +116,7 @@ class _GuestHomePageState extends State<GuestHomePage> {
               const SizedBox(height: 8),
 
               // Saved hotels in a row that scrolls sideways
-              if (savedHotels.isEmpty)
+              if (viewModel.saved.isEmpty)
                 emptyCard("No saved hotels yet.")
               else
                 SizedBox(
@@ -147,7 +125,7 @@ class _GuestHomePageState extends State<GuestHomePage> {
                     scrollDirection: Axis.horizontal,
                     clipBehavior: Clip.none,
                     children: [
-                      for (Hotel hotel in savedHotels)
+                      for (Hotel hotel in viewModel.saved)
                         Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: SizedBox(
