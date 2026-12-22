@@ -62,110 +62,103 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
     int maintenance = viewModel.countRooms("Maintenance");
     List<OwnerBooking> today = viewModel.todayBookings;
 
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
+        ),
+        children: [
+          const PageTitle(
+            title: ownerHotelName,
+            subtitle: "Hotel overview · $ownerHotelCity",
+          ),
+
+          // 4 number boxes in 2 rows
+          Row(
             children: [
-              const PageTitle(
-                title: ownerHotelName,
-                subtitle: "Hotel overview · $ownerHotelCity",
-              ),
-
-              // 4 number boxes in 2 rows
-              Row(
-                children: [
-                  Expanded(
-                    child: StatBox(
-                      label: "Available",
-                      value: "$available",
-                      note: "${viewModel.percent(available)} of rooms",
-                      dotColor: AppColors.confirmedText,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: StatBox(
-                      label: "Occupied",
-                      value: "$occupied",
-                      note: "${viewModel.percent(occupied)} of rooms",
-                      dotColor: AppColors.primary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: StatBox(
-                      label: "To collect",
-                      value: viewModel.moneyToCollect,
-                      note: "${viewModel.partlyPaidCount} partly paid",
-                      dotColor: AppColors.heart,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: StatBox(
-                      label: "Maintenance",
-                      value: "$maintenance",
-                      note: "rooms closed",
-                      dotColor: AppColors.pendingText,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: AppSizes.sectionGap),
-
-              // Today's arrivals
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text("Today", style: AppTextStyles.section),
-                  ),
-                  TextButton(
-                    onPressed: widget.onOpenBookings,
-                    child: const Text("All bookings"),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (today.isEmpty)
-                const Text(
-                  "No arrivals today.",
-                  style: TextStyle(color: AppColors.textSecondary),
+              Expanded(
+                child: StatBox(
+                  label: "Available",
+                  value: "$available",
+                  note: "${viewModel.percent(available)} of rooms",
+                  dotColor: context.colors.confirmedText,
                 ),
-              for (OwnerBooking booking in today)
-                OwnerBookingCard(
-                  booking: booking,
-                  buttonText: booking.status == "Confirmed" ? "Check in" : null,
-                  onButtonPressed: () => checkIn(booking),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: StatBox(
+                  label: "Occupied",
+                  value: "$occupied",
+                  note: "${viewModel.percent(occupied)} of rooms",
+                  dotColor: context.colors.primary,
                 ),
-
-              const SizedBox(height: 8),
-
-              // Inventory issues
-              const Text("Inventory issues", style: AppTextStyles.section),
-              const SizedBox(height: 12),
-              inventoryCard(),
-
-              const SizedBox(height: AppSizes.sectionGap),
-
-              // Staff
-              staffCard(),
+              ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: StatBox(
+                  label: "To collect",
+                  value: viewModel.moneyToCollect,
+                  note: "${viewModel.partlyPaidCount} partly paid",
+                  dotColor: context.colors.heart,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: StatBox(
+                  label: "Maintenance",
+                  value: "$maintenance",
+                  note: "rooms closed",
+                  dotColor: context.colors.pendingText,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppSizes.sectionGap),
+
+          // Today's arrivals
+          Row(
+            children: [
+              Expanded(child: Text("Today", style: context.text.section)),
+              TextButton(
+                onPressed: widget.onOpenBookings,
+                child: const Text("All bookings"),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (today.isEmpty)
+            Text(
+              "No arrivals today.",
+              style: TextStyle(color: context.colors.textSecondary),
+            ),
+          for (OwnerBooking booking in today)
+            OwnerBookingCard(
+              booking: booking,
+              buttonText: booking.status == "Confirmed" ? "Check in" : null,
+              onButtonPressed: () => checkIn(booking),
+            ),
+
+          const SizedBox(height: 8),
+
+          // Inventory issues
+          Text("Inventory issues", style: context.text.section),
+          const SizedBox(height: 12),
+          inventoryCard(),
+
+          const SizedBox(height: AppSizes.sectionGap),
+
+          // Staff
+          staffCard(),
+        ],
+      ),
     );
   }
 
@@ -174,28 +167,28 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Column(
         children: [
           if (inventoryItems.isEmpty)
-            const Text("No problems.", style: AppTextStyles.body),
+            Text("No problems.", style: context.text.body),
           for (int i = 0; i < inventoryItems.length; i++)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.inventory_2_outlined,
                     size: 20,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(inventoryItems[i], style: AppTextStyles.body),
+                    child: Text(inventoryItems[i], style: context.text.body),
                   ),
                   StatusLabel(status: inventoryProblems[i]),
                 ],
@@ -213,9 +206,9 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: context.colors.card,
           borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
           boxShadow: AppSizes.cardShadow,
         ),
         child: Row(
@@ -224,30 +217,27 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.lightBlue,
+                color: context.colors.lightBlue,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
-                Icons.groups_outlined,
-                color: AppColors.primary,
-              ),
+              child: Icon(Icons.groups_outlined, color: context.colors.primary),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("Staff", style: AppTextStyles.cardTitle),
+                  Text("Staff", style: context.text.cardTitle),
                   Text(
                     "${widget.viewModel.staff.length} members",
-                    style: AppTextStyles.caption,
+                    style: context.text.caption,
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ],
         ),

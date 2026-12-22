@@ -41,59 +41,54 @@ class _GuestSavedPageState extends State<GuestSavedPage> {
   Widget buildPage() {
     List<Hotel> results = widget.viewModel.searchResults;
 
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
-            children: [
-              const PageTitle(
-                title: "Saved hotels",
-                subtitle: "Places you want to stay at later",
-              ),
-
-              // Search box with a soft shadow
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppSizes.inputRadius),
-                  boxShadow: AppSizes.cardShadow,
-                ),
-                child: TextField(
-                  controller: searchController,
-                  decoration: const InputDecoration(
-                    hintText: "Search saved hotels",
-                    prefixIcon: Icon(Icons.search_rounded),
-                  ),
-                  onChanged: widget.viewModel.search,
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              if (results.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 40),
-                  child: Center(
-                    child: Text(
-                      "No hotels found.",
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ),
-                ),
-
-              // Big image cards with a heart
-              for (Hotel hotel in results)
-                HotelCard(hotel: hotel, large: true, showHeart: true),
-            ],
-          ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
         ),
-      ],
+        children: [
+          const PageTitle(
+            title: "Saved hotels",
+            subtitle: "Places you want to stay at later",
+          ),
+
+          // Search box with a soft shadow
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppSizes.inputRadius),
+              boxShadow: AppSizes.cardShadow,
+            ),
+            child: TextField(
+              controller: searchController,
+              decoration: const InputDecoration(
+                hintText: "Search saved hotels",
+                prefixIcon: Icon(Icons.search_rounded),
+              ),
+              onChanged: widget.viewModel.search,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          if (results.isEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: 40),
+              child: Center(
+                child: Text(
+                  "No hotels found.",
+                  style: TextStyle(color: context.colors.textSecondary),
+                ),
+              ),
+            ),
+
+          // Big image cards with a heart
+          for (Hotel hotel in results)
+            HotelCard(hotel: hotel, large: true, showHeart: true),
+        ],
+      ),
     );
   }
 }

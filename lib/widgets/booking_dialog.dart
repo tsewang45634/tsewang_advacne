@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/widgets/glass_card.dart';
 import 'package:gharmanager_advance/models/booking.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
@@ -12,11 +13,11 @@ import 'package:gharmanager_advance/widgets/status_label.dart';
 Future<bool> showBookingDialog(BuildContext context, Booking booking) async {
   bool canCancel = booking.status == "Confirmed" || booking.status == "Pending";
 
-  bool? result = await showDialog<bool>(
+  bool? result = await showGlassDialog<bool>(
     context: context,
     builder: (context) {
       return Dialog(
-        backgroundColor: AppColors.card,
+        backgroundColor: context.colors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         // Scrolls if the screen is small or the text is big
         child: SingleChildScrollView(
@@ -35,7 +36,7 @@ Future<bool> showBookingDialog(BuildContext context, Booking booking) async {
                   Expanded(
                     child: Text(
                       booking.hotel.name,
-                      style: AppTextStyles.section,
+                      style: context.text.section,
                     ),
                   ),
                   StatusLabel(status: booking.status),
@@ -46,37 +47,41 @@ Future<bool> showBookingDialog(BuildContext context, Booking booking) async {
               // City and price
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on_outlined,
                     size: 14,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       booking.hotel.city,
-                      style: AppTextStyles.caption,
+                      style: context.text.caption,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text("Rs ${booking.hotel.price}", style: AppTextStyles.price),
-                  const Text(" /night", style: AppTextStyles.caption),
+                  Text("Rs ${booking.hotel.price}", style: context.text.price),
+                  Text(" /night", style: context.text.caption),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
                 "Floor ${booking.hotel.floor} · up to ${booking.hotel.maxGuests} guests",
-                style: AppTextStyles.caption,
+                style: context.text.caption,
               ),
               const SizedBox(height: 16),
 
               // Check in and check out boxes
               Row(
                 children: [
-                  Expanded(child: dateBox("Check in", booking.checkIn)),
+                  Expanded(
+                    child: dateBox(context, "Check in", booking.checkIn),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: dateBox("Check out", booking.checkOut)),
+                  Expanded(
+                    child: dateBox(context, "Check out", booking.checkOut),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -100,8 +105,8 @@ Future<bool> showBookingDialog(BuildContext context, Booking booking) async {
                       Navigator.pop(context, true);
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.heart,
-                      side: const BorderSide(color: AppColors.heart),
+                      foregroundColor: context.colors.heart,
+                      side: BorderSide(color: context.colors.heart),
                     ),
                     child: const Text("Cancel stay"),
                   ),
@@ -119,24 +124,24 @@ Future<bool> showBookingDialog(BuildContext context, Booking booking) async {
 }
 
 // A light blue box with a label and a date
-Widget dateBox(String label, String date) {
+Widget dateBox(BuildContext context, String label, String date) {
   return Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: AppColors.lightBlue,
+      color: context.colors.lightBlue,
       borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTextStyles.caption),
+        Text(label, style: context.text.caption),
         const SizedBox(height: 4),
         Text(
           date,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
           ),
         ),
       ],

@@ -25,16 +25,16 @@ class HotelImage extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.imageTop, AppColors.imageBottom],
+          colors: [context.colors.imageTop, context.colors.imageBottom],
         ),
       ),
       child: Icon(
         Icons.apartment_rounded,
         size: iconSize,
-        color: AppColors.primary.withValues(alpha: 0.55),
+        color: context.colors.primary.withValues(alpha: 0.55),
       ),
     );
   }

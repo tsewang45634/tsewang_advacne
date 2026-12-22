@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:gharmanager_advance/app.dart';
 
+import 'test_helpers.dart';
+
 void main() {
   testWidgets('guest flow', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
@@ -48,7 +50,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.person_rounded));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'Tsewang B');
-    await tester.ensureVisible(find.text('Save Changes'));
+    await showInMiddle(tester, find.text('Save Changes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save Changes'));
     await tester.pumpAndSettle();

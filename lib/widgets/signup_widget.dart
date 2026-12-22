@@ -76,12 +76,12 @@ class _SignupPageState extends State<SignupPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Create account", style: AppTextStyles.heading),
+                Text("Create account", style: context.text.heading),
                 const SizedBox(height: 4),
                 Text(
                   "Fill in your details to get started",
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
+                  style: context.text.body.copyWith(
+                    color: context.colors.textSecondary,
                   ),
                 ),
 
@@ -200,9 +200,9 @@ class _SignupPageState extends State<SignupPage> {
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         "Already have an account?",
-                        style: TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: context.colors.textSecondary),
                       ),
                       TextButton(
                         onPressed: goToLogin,

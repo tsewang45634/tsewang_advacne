@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/widgets/glass_card.dart';
 import 'package:gharmanager_advance/models/hotel.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/theme/app_text_styles.dart';
 import 'package:gharmanager_advance/widgets/hotel_image.dart';
 import 'package:gharmanager_advance/widgets/status_label.dart';
+import 'package:gharmanager_advance/theme/app_motion.dart';
 
 // One hotel card. It has two looks:
 // - compact (default): small image on the left, text on the right
@@ -31,12 +33,17 @@ class HotelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The card fades in, and shrinks a little when pressed
+    return FadeSlideIn(child: PressScale(child: cardBody(context)));
+  }
+
+  Widget cardBody(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSizes.cardGap),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Material(
@@ -46,7 +53,7 @@ class HotelCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSizes.cardRadius),
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: large ? largeLayout() : compactLayout(),
+            child: large ? largeLayout(context) : compactLayout(context),
           ),
         ),
       ),
@@ -54,7 +61,7 @@ class HotelCard extends StatelessWidget {
   }
 
   // Small image on the left, text on the right
-  Widget compactLayout() {
+  Widget compactLayout(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -69,7 +76,7 @@ class HotelCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       hotel.name,
-                      style: AppTextStyles.cardTitle,
+                      style: context.text.cardTitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -81,13 +88,13 @@ class HotelCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              iconLine(Icons.location_on_outlined, hotel.city),
+              iconLine(context, Icons.location_on_outlined, hotel.city),
               if (dates != null) ...[
                 const SizedBox(height: 2),
-                iconLine(Icons.calendar_today_outlined, dates!),
+                iconLine(context, Icons.calendar_today_outlined, dates!),
               ],
               const SizedBox(height: 6),
-              priceLine(),
+              priceLine(context),
             ],
           ),
         ),
@@ -96,7 +103,7 @@ class HotelCard extends StatelessWidget {
   }
 
   // Big image on top, text below
-  Widget largeLayout() {
+  Widget largeLayout(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -107,17 +114,25 @@ class HotelCard extends StatelessWidget {
               Positioned(
                 top: 10,
                 right: 10,
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: const BoxDecoration(
-                    color: AppColors.card,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.favorite_rounded,
-                    color: AppColors.heart,
-                    size: 20,
+                // Small round glass chip (no blur: lists stay fast)
+                child: // The heart grows in softly when the card appears
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.6, end: 1),
+                  duration: AppMotion.reduced(context)
+                      ? Duration.zero
+                      : AppMotion.card,
+                  curve: AppMotion.curve,
+                  builder: (context, value, child) {
+                    return Transform.scale(scale: value, child: child);
+                  },
+                  child: GlassCard(
+                    circle: true,
+                    padding: const EdgeInsets.all(8),
+                    child: Icon(
+                      Icons.favorite_rounded,
+                      color: context.colors.heart,
+                      size: 20,
+                    ),
                   ),
                 ),
               ),
@@ -129,7 +144,7 @@ class HotelCard extends StatelessWidget {
             Expanded(
               child: Text(
                 hotel.name,
-                style: AppTextStyles.cardTitle,
+                style: context.text.cardTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -138,14 +153,14 @@ class HotelCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        iconLine(Icons.location_on_outlined, hotel.city),
+        iconLine(context, Icons.location_on_outlined, hotel.city),
         const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(child: priceLine()),
+            Expanded(child: priceLine(context)),
             Text(
               "Up to ${hotel.maxGuests} guests",
-              style: AppTextStyles.caption,
+              style: context.text.caption,
             ),
           ],
         ),
@@ -154,15 +169,15 @@ class HotelCard extends StatelessWidget {
   }
 
   // A small grey icon with text, like a location pin + "Pokhara"
-  Widget iconLine(IconData icon, String text) {
+  Widget iconLine(BuildContext context, IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
+        Icon(icon, size: 14, color: context.colors.textSecondary),
         const SizedBox(width: 4),
         Expanded(
           child: Text(
             text,
-            style: AppTextStyles.caption,
+            style: context.text.caption,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -173,12 +188,12 @@ class HotelCard extends StatelessWidget {
 
   // "Rs 3,500 /night" as one line of text with two styles.
   // If there is not enough space it ends with "...".
-  Widget priceLine() {
+  Widget priceLine(BuildContext context) {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: "Rs ${hotel.price}", style: AppTextStyles.price),
-          const TextSpan(text: " /night", style: AppTextStyles.caption),
+          TextSpan(text: "Rs ${hotel.price}", style: context.text.price),
+          TextSpan(text: " /night", style: context.text.caption),
         ],
       ),
       maxLines: 1,

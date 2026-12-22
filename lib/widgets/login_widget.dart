@@ -78,39 +78,39 @@ class _LoginPageState extends State<LoginPage> {
                     width: 72,
                     height: 72,
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: AppSizes.cardShadow,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.home_rounded,
                       size: 40,
-                      color: Colors.white,
+                      color: context.colors.onPrimary,
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
-                const Center(
+                Center(
                   child: Text(
                     "Ghar Manager",
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: context.colors.textPrimary,
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 40),
 
-                const Text("Welcome back", style: AppTextStyles.heading),
+                Text("Welcome back", style: context.text.heading),
                 const SizedBox(height: 4),
                 Text(
                   "Please login to continue",
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
+                  style: context.text.body.copyWith(
+                    color: context.colors.textSecondary,
                   ),
                 ),
 
@@ -173,9 +173,9 @@ class _LoginPageState extends State<LoginPage> {
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         "Don't have an account?",
-                        style: TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: context.colors.textSecondary),
                       ),
                       TextButton(
                         onPressed: goToSignup,

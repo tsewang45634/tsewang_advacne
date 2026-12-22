@@ -37,42 +37,36 @@ class OwnerRoomsPage extends StatelessWidget {
   }
 
   Widget buildPage(BuildContext context) {
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
-            children: [
-              PageTitle(
-                title: "Rooms",
-                subtitle:
-                    "${viewModel.rooms.length} apartments in $ownerHotelName",
-              ),
-
-              // Add button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => openForm(context, null),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text("Add apartment"),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // One card per apartment
-              for (Apartment apartment in viewModel.rooms)
-                roomCard(context, apartment),
-            ],
-          ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
         ),
-      ],
+        children: [
+          PageTitle(
+            title: "Rooms",
+            subtitle: "${viewModel.rooms.length} apartments in $ownerHotelName",
+          ),
+
+          // Add button
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => openForm(context, null),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text("Add apartment"),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // One card per apartment
+          for (Apartment apartment in viewModel.rooms)
+            roomCard(context, apartment),
+        ],
+      ),
     );
   }
 
@@ -84,9 +78,9 @@ class OwnerRoomsPage extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: AppSizes.cardGap),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: context.colors.card,
           borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
           boxShadow: AppSizes.cardShadow,
         ),
         child: Row(
@@ -97,14 +91,14 @@ class OwnerRoomsPage extends StatelessWidget {
               height: 56,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.lightBlue,
+                color: context.colors.lightBlue,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
                 apartment.number,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 ),
               ),
             ),
@@ -117,21 +111,21 @@ class OwnerRoomsPage extends StatelessWidget {
                 children: [
                   Text(
                     "${apartment.type} · Floor ${apartment.floor}",
-                    style: AppTextStyles.cardTitle,
+                    style: context.text.cardTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     "Up to ${apartment.maxGuests} guests",
-                    style: AppTextStyles.caption,
+                    style: context.text.caption,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     "Rs ${apartment.price} /night",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

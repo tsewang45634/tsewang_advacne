@@ -37,9 +37,9 @@ class DashboardPage extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
-                      color: AppColors.card,
+                      color: context.colors.card,
                       borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: context.colors.border),
                       boxShadow: AppSizes.cardShadow,
                     ),
                     child: Column(
@@ -47,24 +47,24 @@ class DashboardPage extends StatelessWidget {
                         Container(
                           width: 72,
                           height: 72,
-                          decoration: const BoxDecoration(
-                            color: AppColors.lightBlue,
+                          decoration: BoxDecoration(
+                            color: context.colors.lightBlue,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.dashboard_outlined,
                             size: 36,
-                            color: AppColors.primary,
+                            color: context.colors.primary,
                           ),
                         ),
                         const SizedBox(height: 16),
-                        const Text("Coming soon", style: AppTextStyles.section),
+                        Text("Coming soon", style: context.text.section),
                         const SizedBox(height: 6),
                         Text(
                           "The ${currentUser?.role} screens will be added in the next step.",
                           textAlign: TextAlign.center,
-                          style: AppTextStyles.body.copyWith(
-                            color: AppColors.textSecondary,
+                          style: context.text.body.copyWith(
+                            color: context.colors.textSecondary,
                           ),
                         ),
                       ],

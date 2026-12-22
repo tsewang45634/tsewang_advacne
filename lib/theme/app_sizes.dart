@@ -4,6 +4,12 @@ import 'package:material_ui/material_ui.dart';
 class AppSizes {
   // Spacing
   static const double pagePadding = 20;
+
+  // Space at the top of a page for the glass header,
+  // and at the bottom for the floating bottom bar.
+  // The page content scrolls behind both of them.
+  static const double headerSpace = 80;
+  static const double navSpace = 104;
   static const double sectionGap = 24;
   static const double cardGap = 16;
 

@@ -7,6 +7,7 @@ import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/theme/app_text_styles.dart';
 import 'package:gharmanager_advance/widgets/app_header.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
+import 'package:gharmanager_advance/widgets/theme_mode_selector.dart';
 
 // Guest Profile: change name, phone, email and payment method
 class GuestProfilePage extends StatefulWidget {
@@ -64,70 +65,70 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
   }
 
   Widget buildPage() {
-    return Column(
-      children: [
-        // Not const, so the header shows the new name after saving
-        // ignore: prefer_const_constructors
-        AppHeader(),
-        Expanded(
-          child: Form(
-            key: formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSizes.pagePadding,
-                8,
-                AppSizes.pagePadding,
-                AppSizes.pagePadding,
-              ),
-              children: [
-                const PageTitle(
-                  title: "Profile",
-                  subtitle: "Keep your details up to date",
-                ),
-
-                profileCard(),
-
-                const SizedBox(height: AppSizes.sectionGap),
-
-                profileField(
-                  "Full name",
-                  Icons.person_outline_rounded,
-                  nameController,
-                  signupModel.validateInput,
-                ),
-                profileField(
-                  "Phone",
-                  Icons.phone_outlined,
-                  phoneController,
-                  signupModel.validateInput,
-                ),
-                profileField(
-                  "Email",
-                  Icons.mail_outline_rounded,
-                  emailController,
-                  signupModel.validateEmail,
-                ),
-                profileField(
-                  "Payment method",
-                  Icons.account_balance_wallet_outlined,
-                  paymentController,
-                  signupModel.validateInput,
-                ),
-
-                const SizedBox(height: 12),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: saveChanges,
-                    child: const Text("Save Changes"),
-                  ),
-                ),
-              ],
-            ),
+    return PageWithHeader(
+      child: Form(
+        key: formKey,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.pagePadding,
+            AppSizes.headerSpace,
+            AppSizes.pagePadding,
+            AppSizes.navSpace,
           ),
+          children: [
+            const PageTitle(
+              title: "Profile",
+              subtitle: "Keep your details up to date",
+            ),
+
+            profileCard(),
+
+            const SizedBox(height: AppSizes.sectionGap),
+
+            profileField(
+              "Full name",
+              Icons.person_outline_rounded,
+              nameController,
+              signupModel.validateInput,
+            ),
+            profileField(
+              "Phone",
+              Icons.phone_outlined,
+              phoneController,
+              signupModel.validateInput,
+            ),
+            profileField(
+              "Email",
+              Icons.mail_outline_rounded,
+              emailController,
+              signupModel.validateEmail,
+            ),
+            profileField(
+              "Payment method",
+              Icons.account_balance_wallet_outlined,
+              paymentController,
+              signupModel.validateInput,
+            ),
+
+            const SizedBox(height: 12),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: saveChanges,
+                child: const Text("Save Changes"),
+              ),
+            ),
+
+            const SizedBox(height: AppSizes.sectionGap),
+
+            // Appearance: Light, Dark or System
+            Text("Appearance", style: context.text.section),
+            const SizedBox(height: 12),
+            const ThemeModeSelector(),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -136,22 +137,22 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 30,
-            backgroundColor: AppColors.lightBlue,
+            backgroundColor: context.colors.lightBlue,
             child: Text(
               widget.viewModel.initials,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
             ),
           ),
@@ -160,11 +161,11 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(currentUser?.name ?? "", style: AppTextStyles.cardTitle),
+                Text(currentUser?.name ?? "", style: context.text.cardTitle),
                 const SizedBox(height: 2),
                 Text(
                   currentUser?.email ?? "",
-                  style: AppTextStyles.caption,
+                  style: context.text.caption,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -175,15 +176,15 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.lightBlue,
+                    color: context.colors.lightBlue,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     currentUser?.role ?? "",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                   ),
                 ),
@@ -209,9 +210,9 @@ class _GuestProfilePageState extends State<GuestProfilePage> {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),

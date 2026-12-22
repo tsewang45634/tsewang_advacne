@@ -4,6 +4,7 @@ import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/theme/app_text_styles.dart';
 import 'package:gharmanager_advance/widgets/status_label.dart';
+import 'package:gharmanager_advance/theme/app_motion.dart';
 
 // One booking card for the hotel owner.
 // If buttonText is given, a blue button is shown at the bottom
@@ -22,13 +23,18 @@ class OwnerBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The card fades in and slides up a little when it appears
+    return FadeSlideIn(child: cardBody(context));
+  }
+
+  Widget cardBody(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSizes.cardGap),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Column(
@@ -41,12 +47,12 @@ class OwnerBookingCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.lightBlue,
+                  color: context.colors.lightBlue,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.person_outline_rounded,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -58,20 +64,20 @@ class OwnerBookingCard extends StatelessWidget {
                   children: [
                     Text(
                       booking.guestName,
-                      style: AppTextStyles.cardTitle,
+                      style: context.text.cardTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       "${booking.id} · Apt ${booking.apartmentNo}",
-                      style: AppTextStyles.caption,
+                      style: context.text.caption,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       booking.dates,
-                      style: AppTextStyles.caption,
+                      style: context.text.caption,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -88,7 +94,7 @@ class OwnerBookingCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text("Rs ${booking.amount}", style: AppTextStyles.price),
+                child: Text("Rs ${booking.amount}", style: context.text.price),
               ),
               StatusLabel(status: booking.payment),
             ],

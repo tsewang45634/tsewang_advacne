@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:gharmanager_advance/app.dart';
 import 'package:gharmanager_advance/widgets/filter_button.dart';
 
+import 'test_helpers.dart';
+
 // Tests the admin screens: overview, hotels, approvals and reports.
 void main() {
   testWidgets('admin flow', (tester) async {
@@ -65,7 +67,7 @@ void main() {
     expect(find.text('Lakeside inn'), findsOneWidget); // approved = Active
     expect(find.text('Patan hotel'), findsOneWidget); // rejected
     expect(find.text('Rejected'), findsOneWidget); // grey badge
-    await tester.ensureVisible(find.widgetWithText(FilterButton, 'Suspended'));
+    await showInMiddle(tester, find.widgetWithText(FilterButton, 'Suspended'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilterButton, 'Suspended'));
     await tester.pumpAndSettle();
@@ -80,7 +82,7 @@ void main() {
     expect(find.text('Boudha stay'), findsNothing);
     await waitForSnackBars();
 
-    await tester.ensureVisible(find.widgetWithText(FilterButton, 'All'));
+    await showInMiddle(tester, find.widgetWithText(FilterButton, 'All'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilterButton, 'All'));
     await tester.pumpAndSettle();
@@ -95,7 +97,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.bar_chart_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Bookings across the platform'), findsOneWidget);
-    await tester.ensureVisible(find.widgetWithText(FilterButton, 'Cancelled'));
+    await showInMiddle(tester, find.widgetWithText(FilterButton, 'Cancelled'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilterButton, 'Cancelled'));
     await tester.pumpAndSettle();

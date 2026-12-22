@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/widgets/glass_card.dart';
 import 'package:gharmanager_advance/models/admin_hotel.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
 import 'package:gharmanager_advance/theme/app_sizes.dart';
@@ -34,7 +35,7 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
 
   // Open a pop-up with the hotel details
   void openHotel(AdminHotel hotel) {
-    showDialog(context: context, builder: (context) => hotelDialog(hotel));
+    showGlassDialog(context: context, builder: (context) => hotelDialog(hotel));
   }
 
   // Suspend an active hotel, or make a suspended hotel active again
@@ -59,73 +60,68 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
     AdminViewModel viewModel = widget.viewModel;
     List<AdminHotel> filtered = viewModel.filteredHotels;
 
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
-            children: [
-              PageTitle(
-                title: "Hotels",
-                subtitle: "${viewModel.hotels.length} hotels on the platform",
-              ),
-
-              // Search box
-              TextField(
-                controller: searchController,
-                decoration: const InputDecoration(
-                  hintText: "Search hotel, city or owner",
-                  prefixIcon: Icon(Icons.search_rounded),
-                ),
-                onChanged: viewModel.search,
-              ),
-              const SizedBox(height: 16),
-
-              // Filter buttons in one row that scrolls sideways
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (String filter in viewModel.hotelFilters)
-                      FilterButton(
-                        text: filter,
-                        selected: viewModel.hotelFilter == filter,
-                        onTap: () => viewModel.selectHotelFilter(filter),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              if (filtered.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 40),
-                  child: Center(
-                    child: Text(
-                      "No hotels found.",
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ),
-                ),
-
-              for (AdminHotel hotel in filtered)
-                AdminHotelCard(
-                  hotel: hotel,
-                  subtitle:
-                      "${hotel.city} · ${hotel.rooms} rooms · from Rs ${hotel.price}",
-                  status: hotel.status,
-                  onTap: () => openHotel(hotel),
-                ),
-            ],
-          ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
         ),
-      ],
+        children: [
+          PageTitle(
+            title: "Hotels",
+            subtitle: "${viewModel.hotels.length} hotels on the platform",
+          ),
+
+          // Search box
+          TextField(
+            controller: searchController,
+            decoration: const InputDecoration(
+              hintText: "Search hotel, city or owner",
+              prefixIcon: Icon(Icons.search_rounded),
+            ),
+            onChanged: viewModel.search,
+          ),
+          const SizedBox(height: 16),
+
+          // Filter buttons in one row that scrolls sideways
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (String filter in viewModel.hotelFilters)
+                  FilterButton(
+                    text: filter,
+                    selected: viewModel.hotelFilter == filter,
+                    onTap: () => viewModel.selectHotelFilter(filter),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          if (filtered.isEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: 40),
+              child: Center(
+                child: Text(
+                  "No hotels found.",
+                  style: TextStyle(color: context.colors.textSecondary),
+                ),
+              ),
+            ),
+
+          for (AdminHotel hotel in filtered)
+            AdminHotelCard(
+              hotel: hotel,
+              subtitle:
+                  "${hotel.city} · ${hotel.rooms} rooms\nfrom Rs ${hotel.price}",
+              status: hotel.status,
+              onTap: () => openHotel(hotel),
+            ),
+        ],
+      ),
     );
   }
 
@@ -143,7 +139,7 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
           children: [
             Row(
               children: [
-                Expanded(child: Text(hotel.name, style: AppTextStyles.section)),
+                Expanded(child: Text(hotel.name, style: context.text.section)),
                 StatusLabel(status: hotel.status),
               ],
             ),
@@ -170,8 +166,8 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
                 child: OutlinedButton(
                   onPressed: () => changeStatus(hotel),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.suspendedText,
-                    side: const BorderSide(color: AppColors.suspendedText),
+                    foregroundColor: context.colors.suspendedText,
+                    side: BorderSide(color: context.colors.suspendedText),
                   ),
                   child: const Text("Suspend hotel"),
                 ),
@@ -185,9 +181,9 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
                 ),
               ),
             if (hotel.status == "Pending")
-              const Text(
+              Text(
                 "This hotel is waiting in Approvals.",
-                style: AppTextStyles.caption,
+                style: context.text.caption,
               ),
             const SizedBox(height: 8),
             SizedBox(
@@ -209,17 +205,17 @@ class _AdminHotelsPageState extends State<AdminHotelsPage> {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.textSecondary),
+          Icon(icon, size: 20, color: context.colors.textSecondary),
           const SizedBox(width: 10),
-          Text(label, style: AppTextStyles.caption),
+          Text(label, style: context.text.caption),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
             ),
           ),

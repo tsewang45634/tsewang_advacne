@@ -107,7 +107,7 @@ class _ApartmentFormPageState extends State<ApartmentFormPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Apartment details", style: AppTextStyles.section),
+                Text("Apartment details", style: context.text.section),
                 const SizedBox(height: 16),
 
                 TextFormField(

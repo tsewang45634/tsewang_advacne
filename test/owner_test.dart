@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:gharmanager_advance/app.dart';
 
+import 'test_helpers.dart';
+
 // Tests the hotel owner screens: log in, check in, rooms, bookings, staff.
 void main() {
   testWidgets('hotel owner flow', (tester) async {
@@ -47,6 +49,7 @@ void main() {
 
     // Staff page: add a new staff member
     await tester.scrollUntilVisible(find.text('Staff'), 200);
+    await showInMiddle(tester, find.text('Staff'));
     await tester.tap(find.text('Staff'));
     await tester.pumpAndSettle();
     expect(find.text('Samir Gurung'), findsOneWidget);
@@ -111,13 +114,13 @@ void main() {
     await tester.tap(find.byIcon(Icons.receipt_long_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Guests, payments and check-ins'), findsOneWidget);
-    await tester.ensureVisible(find.text('Checked-in').first);
+    await showInMiddle(tester, find.text('Checked-in').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Checked-in').first);
     await tester.pumpAndSettle();
     expect(find.text('Nima Tamang'), findsOneWidget);
     expect(find.text('Mishan Rai'), findsNothing);
-    await tester.ensureVisible(find.text('All'));
+    await showInMiddle(tester, find.text('All'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('All'));
     await tester.pumpAndSettle();

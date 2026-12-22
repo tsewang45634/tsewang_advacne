@@ -9,60 +9,60 @@ class StatusLabel extends StatelessWidget {
   const StatusLabel({super.key, required this.status});
 
   // Background colour for each status
-  Color getBackground() {
+  Color getBackground(BuildContext context) {
     // Green
     if (status == "Confirmed" ||
         status == "Active" ||
         status == "Available" ||
         status == "Paid" ||
         status == "Ready") {
-      return AppColors.confirmedBg;
+      return context.colors.confirmedBg;
     }
     // Amber
     if (status == "Pending" ||
         status == "Maintenance" ||
         status == "Partly paid" ||
         status == "Missing") {
-      return AppColors.pendingBg;
+      return context.colors.pendingBg;
     }
     // Blue
     if (status == "Completed" ||
         status == "Checked-in" ||
         status == "Occupied") {
-      return AppColors.completedBg;
+      return context.colors.completedBg;
     }
     // Red
     if (status == "Suspended" || status == "Unpaid" || status == "Damaged") {
-      return AppColors.suspendedBg;
+      return context.colors.suspendedBg;
     }
     // Grey: Cancelled, Checked-out and anything else
-    return AppColors.cancelledBg;
+    return context.colors.cancelledBg;
   }
 
   // Text colour for each status
-  Color getTextColor() {
+  Color getTextColor(BuildContext context) {
     if (status == "Confirmed" ||
         status == "Active" ||
         status == "Available" ||
         status == "Paid" ||
         status == "Ready") {
-      return AppColors.confirmedText;
+      return context.colors.confirmedText;
     }
     if (status == "Pending" ||
         status == "Maintenance" ||
         status == "Partly paid" ||
         status == "Missing") {
-      return AppColors.pendingText;
+      return context.colors.pendingText;
     }
     if (status == "Completed" ||
         status == "Checked-in" ||
         status == "Occupied") {
-      return AppColors.completedText;
+      return context.colors.completedText;
     }
     if (status == "Suspended" || status == "Unpaid" || status == "Damaged") {
-      return AppColors.suspendedText;
+      return context.colors.suspendedText;
     }
-    return AppColors.cancelledText;
+    return context.colors.cancelledText;
   }
 
   @override
@@ -70,7 +70,7 @@ class StatusLabel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: getBackground(),
+        color: getBackground(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -78,7 +78,7 @@ class StatusLabel extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: getTextColor(),
+          color: getTextColor(context),
         ),
       ),
     );

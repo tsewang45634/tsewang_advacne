@@ -53,105 +53,100 @@ class _GuestHomePageState extends State<GuestHomePage> {
     GuestViewModel viewModel = widget.viewModel;
     Booking? nextStay = viewModel.nextStay;
 
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
+        ),
+        children: [
+          PageTitle(
+            title: "Your trips",
+            subtitle: "${viewModel.firstName}, here is what is next",
+          ),
+
+          // Next stay card
+          if (nextStay != null)
+            nextStayCard(nextStay)
+          else
+            emptyCard("You have no upcoming stay."),
+
+          const SizedBox(height: AppSizes.cardGap),
+
+          // Upcoming and completed boxes
+          Row(
             children: [
-              PageTitle(
-                title: "Your trips",
-                subtitle: "${viewModel.firstName}, here is what is next",
-              ),
-
-              // Next stay card
-              if (nextStay != null)
-                nextStayCard(nextStay)
-              else
-                emptyCard("You have no upcoming stay."),
-
-              const SizedBox(height: AppSizes.cardGap),
-
-              // Upcoming and completed boxes
-              Row(
-                children: [
-                  Expanded(
-                    child: countBox(
-                      Icons.event_available_rounded,
-                      "Upcoming",
-                      viewModel.upcomingCount,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: countBox(
-                      Icons.check_circle_outline_rounded,
-                      "Completed",
-                      viewModel.completedCount,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: AppSizes.sectionGap),
-
-              // Saved hotels title with "See all"
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text("Saved hotels", style: AppTextStyles.section),
-                  ),
-                  TextButton(
-                    onPressed: widget.onOpenSaved,
-                    child: const Text("See all"),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-
-              // Saved hotels in a row that scrolls sideways
-              if (viewModel.saved.isEmpty)
-                emptyCard("No saved hotels yet.")
-              else
-                SizedBox(
-                  height: 300,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    children: [
-                      for (Hotel hotel in viewModel.saved)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: SizedBox(
-                            width: 250,
-                            child: HotelCard(
-                              hotel: hotel,
-                              large: true,
-                              showHeart: true,
-                              imageHeight: 120,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+              Expanded(
+                child: countBox(
+                  Icons.event_available_rounded,
+                  "Upcoming",
+                  viewModel.upcomingCount,
                 ),
-
-              const SizedBox(height: 8),
-
-              // Notifications
-              const Text("Notifications", style: AppTextStyles.section),
-              const SizedBox(height: 12),
-              notificationCard(),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: countBox(
+                  Icons.check_circle_outline_rounded,
+                  "Completed",
+                  viewModel.completedCount,
+                ),
+              ),
             ],
           ),
-        ),
-      ],
+
+          const SizedBox(height: AppSizes.sectionGap),
+
+          // Saved hotels title with "See all"
+          Row(
+            children: [
+              Expanded(
+                child: Text("Saved hotels", style: context.text.section),
+              ),
+              TextButton(
+                onPressed: widget.onOpenSaved,
+                child: const Text("See all"),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Saved hotels in a row that scrolls sideways
+          if (viewModel.saved.isEmpty)
+            emptyCard("No saved hotels yet.")
+          else
+            SizedBox(
+              height: 300,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                children: [
+                  for (Hotel hotel in viewModel.saved)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: SizedBox(
+                        width: 250,
+                        child: HotelCard(
+                          hotel: hotel,
+                          large: true,
+                          showHeart: true,
+                          imageHeight: 120,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 8),
+
+          // Notifications
+          Text("Notifications", style: context.text.section),
+          const SizedBox(height: 12),
+          notificationCard(),
+        ],
+      ),
     );
   }
 
@@ -160,30 +155,44 @@ class _GuestHomePageState extends State<GuestHomePage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.navy,
+        color: context.colors.navy,
         borderRadius: BorderRadius.circular(24),
+        // A soft blue glow at the top-right makes the glass boxes shine
+        gradient: RadialGradient(
+          center: Alignment.topRight,
+          radius: 1.4,
+          colors: [context.colors.primary, context.colors.navy],
+        ),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Small "Next stay" label
+          // Small gold "Next stay" label
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
+              color: context.colors.gold.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: context.colors.gold.withValues(alpha: 0.6),
+              ),
             ),
-            child: const Text(
+            child: Text(
               "Next stay",
-              style: TextStyle(color: Colors.white, fontSize: 12),
+              style: TextStyle(
+                color: context.colors.gold,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(height: 12),
           Text(
             booking.hotel.name,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.colors.onPrimary,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -191,15 +200,15 @@ class _GuestHomePageState extends State<GuestHomePage> {
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.location_on_outlined,
                 size: 16,
-                color: Colors.white70,
+                color: context.colors.onNavyMuted,
               ),
               const SizedBox(width: 4),
               Text(
                 booking.hotel.city,
-                style: const TextStyle(color: Colors.white70),
+                style: TextStyle(color: context.colors.onNavyMuted),
               ),
             ],
           ),
@@ -222,8 +231,8 @@ class _GuestHomePageState extends State<GuestHomePage> {
                 child: ElevatedButton(
                   onPressed: widget.onOpenBookings,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.card,
-                    foregroundColor: AppColors.navy,
+                    backgroundColor: context.colors.onNavy,
+                    foregroundColor: context.colors.onNavyText,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   child: const Text("Booking details"),
@@ -234,8 +243,8 @@ class _GuestHomePageState extends State<GuestHomePage> {
                 child: OutlinedButton(
                   onPressed: () => cancelStay(booking),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white54),
+                    foregroundColor: context.colors.onPrimary,
+                    side: BorderSide(color: context.colors.onNavyMuted),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   child: const Text("Cancel stay"),
@@ -249,25 +258,36 @@ class _GuestHomePageState extends State<GuestHomePage> {
   }
 
   // A see-through box with a label and a date (inside the navy card)
+  // Glass box on the navy card: see-through with a light shine
   Widget dateBox(String label, String date) {
     return Container(
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppSizes.buttonRadius),
+        border: Border.all(
+          color: context.colors.onNavy.withValues(alpha: 0.18),
+        ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            context.colors.onNavy.withValues(alpha: 0.18),
+            context.colors.onNavy.withValues(alpha: 0.06),
+          ],
+        ),
       ),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: TextStyle(color: context.colors.onNavyMuted, fontSize: 12),
           ),
           const SizedBox(height: 4),
           Text(
             date,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.colors.onPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -281,9 +301,9 @@ class _GuestHomePageState extends State<GuestHomePage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Row(
@@ -291,11 +311,11 @@ class _GuestHomePageState extends State<GuestHomePage> {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(
-              color: AppColors.lightBlue,
+            decoration: BoxDecoration(
+              color: context.colors.lightBlue,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.primary, size: 22),
+            child: Icon(icon, color: context.colors.primary, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -304,13 +324,13 @@ class _GuestHomePageState extends State<GuestHomePage> {
               children: [
                 Text(
                   "$number",
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                   ),
                 ),
-                Text(label, style: AppTextStyles.caption),
+                Text(label, style: context.text.caption),
               ],
             ),
           ),
@@ -323,9 +343,9 @@ class _GuestHomePageState extends State<GuestHomePage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Row(
@@ -334,35 +354,35 @@ class _GuestHomePageState extends State<GuestHomePage> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.lightBlue,
+              color: context.colors.lightBlue,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.star_outline_rounded,
-              color: AppColors.primary,
+              color: context.colors.primary,
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Review your last stay", style: AppTextStyles.cardTitle),
+                Text("Review your last stay", style: context.text.cardTitle),
                 SizedBox(height: 2),
-                Text("Boudha stay, 3 days ago", style: AppTextStyles.caption),
+                Text("Boudha stay, 3 days ago", style: context.text.caption),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.primary,
+              color: context.colors.primary,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
+            child: Text(
               "New",
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.onPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -379,11 +399,11 @@ class _GuestHomePageState extends State<GuestHomePage> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
-      child: Text(text, style: AppTextStyles.body),
+      child: Text(text, style: context.text.body),
     );
   }
 }

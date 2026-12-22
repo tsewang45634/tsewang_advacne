@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/widgets/glass_card.dart';
 import 'package:gharmanager_advance/models/money.dart';
 import 'package:gharmanager_advance/models/report_booking.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
@@ -23,7 +24,7 @@ class AdminReportsPage extends StatefulWidget {
 class _AdminReportsPageState extends State<AdminReportsPage> {
   // Show the report in a pop-up
   void openReport(List<ReportBooking> list) {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => Dialog(
         shape: RoundedRectangleBorder(
@@ -35,11 +36,11 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text("Booking report", style: AppTextStyles.section),
+              Text("Booking report", style: context.text.section),
               const SizedBox(height: 4),
               Text(
                 "Filter: ${widget.viewModel.reportFilter} · ${list.length} bookings",
-                style: AppTextStyles.caption,
+                style: context.text.caption,
               ),
               const SizedBox(height: 16),
               for (ReportBooking booking in list)
@@ -50,7 +51,7 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
                       Expanded(
                         child: Text(
                           "${booking.id} · ${booking.guestName}",
-                          style: AppTextStyles.body,
+                          style: context.text.body,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -65,19 +66,17 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
               const Divider(height: 24),
               Row(
                 children: [
-                  const Expanded(
-                    child: Text("Total", style: AppTextStyles.cardTitle),
-                  ),
+                  Expanded(child: Text("Total", style: context.text.cardTitle)),
                   Text(
                     rupees(widget.viewModel.total(list)),
-                    style: AppTextStyles.price,
+                    style: context.text.price,
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 "Saving the report as a file comes with the cloud database step.",
-                style: AppTextStyles.caption,
+                style: context.text.caption,
               ),
               const SizedBox(height: 16),
               SizedBox(
@@ -107,111 +106,106 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
     AdminViewModel viewModel = widget.viewModel;
     List<ReportBooking> filtered = viewModel.filteredReport;
 
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
-            children: [
-              const PageTitle(
-                title: "Reports",
-                subtitle: "Bookings across the platform",
-              ),
-
-              // Filter buttons
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (String filter in viewModel.reportFilters)
-                      FilterButton(
-                        text: filter,
-                        selected: viewModel.reportFilter == filter,
-                        onTap: () => viewModel.selectReportFilter(filter),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Navy summary card
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: AppColors.navy,
-                  borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            "Bookings",
-                            style: TextStyle(color: Colors.white70),
-                          ),
-                          Text(
-                            "${filtered.length}",
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            "Total",
-                            style: TextStyle(color: Colors.white70),
-                          ),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              rupees(viewModel.total(filtered)),
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // One card per booking
-              for (ReportBooking booking in filtered) bookingCard(booking),
-
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => openReport(filtered),
-                  icon: const Icon(Icons.download_rounded),
-                  label: const Text("Download report"),
-                ),
-              ),
-            ],
-          ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
         ),
-      ],
+        children: [
+          const PageTitle(
+            title: "Reports",
+            subtitle: "Bookings across the platform",
+          ),
+
+          // Filter buttons
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (String filter in viewModel.reportFilters)
+                  FilterButton(
+                    text: filter,
+                    selected: viewModel.reportFilter == filter,
+                    onTap: () => viewModel.selectReportFilter(filter),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Navy summary card
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: context.colors.navy,
+              borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Bookings",
+                        style: TextStyle(color: context.colors.onNavyMuted),
+                      ),
+                      Text(
+                        "${filtered.length}",
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: context.colors.onPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Total",
+                        style: TextStyle(color: context.colors.onNavyMuted),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          rupees(viewModel.total(filtered)),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: context.colors.onPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // One card per booking
+          for (ReportBooking booking in filtered) bookingCard(booking),
+
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => openReport(filtered),
+              icon: const Icon(Icons.download_rounded),
+              label: const Text("Download report"),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -221,9 +215,9 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
       margin: const EdgeInsets.only(bottom: AppSizes.cardGap),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Row(
@@ -234,19 +228,19 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
               children: [
                 Text(
                   booking.guestName,
-                  style: AppTextStyles.cardTitle,
+                  style: context.text.cardTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   "${booking.hotelName} · ${booking.dates}",
-                  style: AppTextStyles.caption,
+                  style: context.text.caption,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
-                Text(rupees(booking.amount), style: AppTextStyles.price),
+                Text(rupees(booking.amount), style: context.text.price),
               ],
             ),
           ),

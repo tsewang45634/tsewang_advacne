@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/widgets/glass_card.dart';
 import 'package:gharmanager_advance/data/app_data.dart';
 import 'package:gharmanager_advance/models/staff.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
@@ -19,7 +20,7 @@ class StaffPage extends StatefulWidget {
 class _StaffPageState extends State<StaffPage> {
   // Open the "Add staff" pop-up form
   void openAddStaff() async {
-    Staff? newStaff = await showDialog<Staff>(
+    Staff? newStaff = await showGlassDialog<Staff>(
       context: context,
       builder: (context) => const AddStaffDialog(),
     );
@@ -49,7 +50,7 @@ class _StaffPageState extends State<StaffPage> {
           children: [
             Text(
               "${widget.viewModel.staff.length} people work at $ownerHotelName",
-              style: AppTextStyles.caption,
+              style: context.text.caption,
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -74,9 +75,9 @@ class _StaffPageState extends State<StaffPage> {
       margin: const EdgeInsets.only(bottom: AppSizes.cardGap),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
         boxShadow: AppSizes.cardShadow,
       ),
       child: Row(
@@ -84,12 +85,12 @@ class _StaffPageState extends State<StaffPage> {
           // First letter of the name in a circle
           CircleAvatar(
             radius: 22,
-            backgroundColor: AppColors.lightBlue,
+            backgroundColor: context.colors.lightBlue,
             child: Text(
               staff.name[0],
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
             ),
           ),
@@ -100,15 +101,15 @@ class _StaffPageState extends State<StaffPage> {
               children: [
                 Text(
                   staff.name,
-                  style: AppTextStyles.cardTitle,
+                  style: context.text.cardTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
-                Text(staff.phone, style: AppTextStyles.caption),
+                Text(staff.phone, style: context.text.caption),
                 Text(
                   staff.email,
-                  style: AppTextStyles.caption,
+                  style: context.text.caption,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -120,15 +121,15 @@ class _StaffPageState extends State<StaffPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: AppColors.lightBlue,
+              color: context.colors.lightBlue,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               staff.role,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
             ),
           ),
@@ -206,7 +207,7 @@ class _AddStaffDialogState extends State<AddStaffDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text("Add staff", style: AppTextStyles.section),
+              Text("Add staff", style: context.text.section),
               const SizedBox(height: 16),
               TextFormField(
                 controller: nameController,

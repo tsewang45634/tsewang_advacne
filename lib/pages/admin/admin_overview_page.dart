@@ -26,114 +26,106 @@ class AdminOverviewPage extends StatelessWidget {
     // ListenableBuilder draws the screen again when the ViewModel changes
     return ListenableBuilder(
       listenable: viewModel,
-      builder: (context, child) => buildPage(),
+      builder: (context, child) => buildPage(context),
     );
   }
 
-  Widget buildPage() {
+  Widget buildPage(BuildContext context) {
     List<AdminHotel> pending = viewModel.pendingHotels;
 
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
+        ),
+        children: [
+          PageTitle(
+            title: "Overview",
+            subtitle: "Platform activity · ${viewModel.today}",
+          ),
+
+          // 4 number boxes in 2 rows
+          Row(
             children: [
-              PageTitle(
-                title: "Overview",
-                subtitle: "Platform activity · ${viewModel.today}",
-              ),
-
-              // 4 number boxes in 2 rows
-              Row(
-                children: [
-                  Expanded(
-                    child: StatBox(
-                      label: "Hotels listed",
-                      value: "${viewModel.hotels.length}",
-                      note: "${viewModel.countHotels("Active")} active",
-                      dotColor: AppColors.confirmedText,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: onOpenApprovals,
-                      child: StatBox(
-                        label: "Waiting",
-                        value: "${pending.length}",
-                        note: "Review now",
-                        dotColor: AppColors.pendingText,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: StatBox(
-                      label: "Bookings",
-                      value: "${viewModel.bookingCount}",
-                      note: "on all hotels",
-                      dotColor: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: StatBox(
-                      label: "Revenue",
-                      value: rupees(viewModel.revenue),
-                      note: "confirmed bookings",
-                      dotColor: AppColors.heart,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: AppSizes.sectionGap),
-
-              // Latest requests
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      "Latest requests",
-                      style: AppTextStyles.section,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: onOpenApprovals,
-                    child: const Text("See all"),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (pending.isEmpty)
-                const Text(
-                  "No hotels are waiting.",
-                  style: TextStyle(color: AppColors.textSecondary),
+              Expanded(
+                child: StatBox(
+                  label: "Hotels listed",
+                  value: "${viewModel.hotels.length}",
+                  note: "${viewModel.countHotels("Active")} active",
+                  dotColor: context.colors.confirmedText,
                 ),
-              for (AdminHotel hotel in pending)
-                AdminHotelCard(
-                  hotel: hotel,
-                  subtitle: hotel.documentsComplete
-                      ? "${hotel.city} · ready to review"
-                      : "${hotel.city} · documents missing",
-                  status: "Pending",
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: GestureDetector(
                   onTap: onOpenApprovals,
+                  child: StatBox(
+                    label: "Waiting",
+                    value: "${pending.length}",
+                    note: "Review now",
+                    dotColor: context.colors.pendingText,
+                  ),
                 ),
+              ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: StatBox(
+                  label: "Bookings",
+                  value: "${viewModel.bookingCount}",
+                  note: "on all hotels",
+                  dotColor: context.colors.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: StatBox(
+                  label: "Revenue",
+                  value: rupees(viewModel.revenue),
+                  note: "confirmed bookings",
+                  dotColor: context.colors.gold,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppSizes.sectionGap),
+
+          // Latest requests
+          Row(
+            children: [
+              Expanded(
+                child: Text("Latest requests", style: context.text.section),
+              ),
+              TextButton(
+                onPressed: onOpenApprovals,
+                child: const Text("See all"),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (pending.isEmpty)
+            Text(
+              "No hotels are waiting.",
+              style: TextStyle(color: context.colors.textSecondary),
+            ),
+          for (AdminHotel hotel in pending)
+            AdminHotelCard(
+              hotel: hotel,
+              subtitle: hotel.documentsComplete
+                  ? "${hotel.city} · ready to review"
+                  : "${hotel.city} · documents missing",
+              status: "Pending",
+              onTap: onOpenApprovals,
+            ),
+        ],
+      ),
     );
   }
 }

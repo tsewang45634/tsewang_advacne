@@ -15,12 +15,12 @@ class PageTitle extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTextStyles.heading),
+          Text(title, style: context.text.heading),
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: AppTextStyles.body.copyWith(
-              color: AppTextStyles.caption.color,
+            style: context.text.body.copyWith(
+              color: context.text.caption.color,
             ),
           ),
         ],

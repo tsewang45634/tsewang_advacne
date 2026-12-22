@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:gharmanager_advance/widgets/glass_card.dart';
 import 'package:gharmanager_advance/theme/app_colors.dart';
-import 'package:gharmanager_advance/theme/app_sizes.dart';
 import 'package:gharmanager_advance/theme/app_text_styles.dart';
+import 'package:gharmanager_advance/theme/app_motion.dart';
 
 // A white box with a small coloured dot, a label, a big value and a note.
 // Used on the owner dashboard, for example "Available 2 · 40%".
@@ -21,14 +22,13 @@ class StatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppSizes.cardShadow,
-      ),
+    // The card fades in and slides up a little when it appears
+    return FadeSlideIn(child: cardBody(context));
+  }
+
+  Widget cardBody(BuildContext context) {
+    // Glass look without blur (dashboard information card)
+    return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -37,7 +37,7 @@ class StatBox extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: AppTextStyles.caption,
+                  style: context.text.caption,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -59,17 +59,17 @@ class StatBox extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             note,
-            style: AppTextStyles.caption,
+            style: context.text.caption,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

@@ -7,6 +7,7 @@ import 'package:gharmanager_advance/widgets/hotel_card.dart';
 import 'package:gharmanager_advance/widgets/page_title.dart';
 import 'package:gharmanager_advance/widgets/booking_dialog.dart';
 import 'package:gharmanager_advance/viewmodels/guest_view_model.dart';
+import 'package:gharmanager_advance/widgets/filter_button.dart';
 
 // Guest Bookings: list of bookings with filter buttons
 class GuestBookingsPage extends StatelessWidget {
@@ -34,88 +35,64 @@ class GuestBookingsPage extends StatelessWidget {
   Widget buildPage(BuildContext context) {
     List<Booking> filtered = viewModel.filteredBookings;
 
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
-            children: [
-              const PageTitle(
-                title: "My Bookings",
-                subtitle: "Track, change or cancel stays",
-              ),
-
-              // Filter buttons in one row that scrolls sideways
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (String filter in viewModel.bookingFilters)
-                      filterChip(filter),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              if (filtered.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 40),
-                  child: Center(
-                    child: Text(
-                      "No bookings here.",
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ),
-                ),
-
-              // Booking cards
-              for (Booking booking in filtered)
-                HotelCard(
-                  hotel: booking.hotel,
-                  status: booking.status,
-                  dates: viewModel.shortDates(booking),
-                  onTap: () => openBooking(context, booking),
-                ),
-            ],
-          ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
         ),
-      ],
+        children: [
+          const PageTitle(
+            title: "My Bookings",
+            subtitle: "Track, change or cancel stays",
+          ),
+
+          // Filter buttons in one row that scrolls sideways
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (String filter in viewModel.bookingFilters)
+                  filterChip(context, filter),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          if (filtered.isEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: 40),
+              child: Center(
+                child: Text(
+                  "No bookings here.",
+                  style: TextStyle(color: context.colors.textSecondary),
+                ),
+              ),
+            ),
+
+          // Booking cards
+          for (Booking booking in filtered)
+            HotelCard(
+              hotel: booking.hotel,
+              status: booking.status,
+              dates: viewModel.shortDates(booking),
+              onTap: () => openBooking(context, booking),
+            ),
+        ],
+      ),
     );
   }
 
   // One filter button. The selected one is blue.
-  Widget filterChip(String filter) {
-    bool selected = viewModel.selectedFilter == filter;
-
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        onTap: () => viewModel.selectFilter(filter),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primary : AppColors.card,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-            ),
-          ),
-          child: Text(
-            filter,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ),
+  // Uses the shared FilterButton, so all filters look and move the same.
+  Widget filterChip(BuildContext context, String filter) {
+    return FilterButton(
+      text: filter,
+      selected: viewModel.selectedFilter == filter,
+      onTap: () => viewModel.selectFilter(filter),
     );
   }
 }

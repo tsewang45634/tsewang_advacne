@@ -11,60 +11,55 @@ class OwnerCalendarPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const AppHeader(),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.pagePadding,
-              8,
-              AppSizes.pagePadding,
-              AppSizes.pagePadding,
-            ),
-            children: [
-              const PageTitle(
-                title: "Calendar",
-                subtitle: "See which rooms are booked each day",
-              ),
-              Container(
-                padding: const EdgeInsets.all(28),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: AppSizes.cardShadow,
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: const BoxDecoration(
-                        color: AppColors.lightBlue,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.calendar_month_rounded,
-                        size: 34,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text("Coming soon", style: AppTextStyles.section),
-                    const SizedBox(height: 6),
-                    const Text(
-                      "The booking calendar will be added in a later step.",
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.caption,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+    return PageWithHeader(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.pagePadding,
+          AppSizes.headerSpace,
+          AppSizes.pagePadding,
+          AppSizes.navSpace,
         ),
-      ],
+        children: [
+          const PageTitle(
+            title: "Calendar",
+            subtitle: "See which rooms are booked each day",
+          ),
+          Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: context.colors.card,
+              borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+              border: Border.all(color: context.colors.border),
+              boxShadow: AppSizes.cardShadow,
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: context.colors.lightBlue,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.calendar_month_rounded,
+                    size: 34,
+                    color: context.colors.primary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text("Coming soon", style: context.text.section),
+                const SizedBox(height: 6),
+                Text(
+                  "The booking calendar will be added in a later step.",
+                  textAlign: TextAlign.center,
+                  style: context.text.caption,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
